@@ -125,17 +125,88 @@ namespace Events {
         }
     }
 
+    namespace ML {
+        const MLHook::HookMLEventsByType@[] hooks = {
+            RecordSpectate(),
+            RecordToggleGhost()
+        };
+
+        class RecordSpectate : MLHook::HookMLEventsByType {
+            RecordSpectate() {
+                super("TMGame_Record_Spectate");
+            }
+
+            void OnEvent(MLHook::PendingEvent@ event) override {
+                Triggers::OnRecordSpectate(event);
+            }
+        }
+
+        class RecordToggleGhost : MLHook::HookMLEventsByType {
+            RecordToggleGhost() {
+                super("TMGame_Record_ToggleGhost");
+            }
+
+            void OnEvent(MLHook::PendingEvent@ event) override {
+                Triggers::OnRecordToggleGhost(event);
+            }
+        }
+
+        void Start() {
+            const string funcName = "Events::ML::Start";
+
+            if (!g_run) {
+                LogWarn("plugin is not running", funcName);
+                return;
+            }
+
+            for (uint i = hooks.Length; i --> 0;) {
+                MLHook::RegisterMLHook(hooks[i], hooks[i].type, true);
+            }
+
+            LogTrace("done", funcName);
+        }
+
+        void Stop() {
+            MLHook::UnregisterMLHooksAndRemoveInjectedML();
+
+            LogTrace("done", "Events::ML::Stop");
+        }
+
+        string EventToString(MLHook::PendingEvent@ event) {
+            string ret = "event (\\$aaf" + event.type + "\\$g) with data <";
+            for (uint i = 0; i < event.data.Length; i++) {
+                if (i > 0) {
+                    ret += ", ";
+                }
+                ret += "\\$aaf" + event.data[i] + "\\$g";
+            }
+            return ret + ">";
+        }
+    }
+
     namespace Triggers {
         void OnBackToMainMenu() {
             const string funcName = "Events::Triggers::OnBackToMainMenu";
-            LogPrint("frame: " + Time::FrameCount, funcName);
+            LogPrint("", funcName);
             // TODO OnBackToMainMenu
         }
 
         void OnCloseInGameMenu() {
             const string funcName = "Events::Triggers::OnCloseInGameMenu";
-            LogPrint("frame: " + Time::FrameCount, funcName);
+            LogPrint("", funcName);
             // TODO OnCloseInGameMenu
+        }
+
+        void OnRecordSpectate(MLHook::PendingEvent@ event) {
+            const string funcName = "Events::Triggers::OnRecordSpectate";
+            LogPrint(ML::EventToString(event), funcName);
+            // TODO OnRecordSpectate
+        }
+
+        void OnRecordToggleGhost(MLHook::PendingEvent@ event) {
+            const string funcName = "Events::Triggers::OnRecordToggleGhost";
+            LogPrint(ML::EventToString(event), funcName);
+            // TODO OnRecordToggleGhost
         }
     }
 }

@@ -1,6 +1,7 @@
 void Cleanup() {
     Events::Hooks::Stop();
     Events::Intercepts::Stop();
+    Events::ML::Stop();
 }
 
 void InitAsync() {
@@ -19,6 +20,7 @@ void InitAsync() {
 
     Events::Hooks::Start();
     Events::Intercepts::Start();
+    Events::ML::Start();
     Meta::StartWithRunContext(Meta::RunContext::BeforeScripts, Loops::BeforeScripts);
 }
 
