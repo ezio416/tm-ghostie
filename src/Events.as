@@ -223,9 +223,9 @@ namespace Events {
         bool OnGhostsSetStartTime(const int time) {
             const string funcName = "Events::Triggers::OnGhostsSetStartTime";
             if (false
-                or time == g_lastSetStartTime
+                or g_pauseAt == -1
                 or time == -1
-                or g_ghostsSetTime == -1
+                or time == g_lastSetStartTime
             ) {
                 return true;
             }
@@ -266,7 +266,7 @@ namespace Events {
         void OnSpectatorSetForcedTargetGhost() {
             const string funcName = "Events::Triggers::OnSpectatorSetForcedTargetGhost";
             LogPrint("", funcName);
-            if (g_ghostsSetTime != -1) {
+            if (g_pauseAt != -1) {
                 g_doSwitchTarget = true;
             }
         }

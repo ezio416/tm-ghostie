@@ -10,15 +10,14 @@ namespace Playback {
             return;
         }
 
-        g_ghostsSetTime = App.Network.PlaygroundClientScriptAPI.GameTime
-            - Danger::GetGhostsStartTime(Playground.Arena.Rules);
-        LogTrace(Time::Format(g_ghostsSetTime), "Playback::Pause");
+        g_pauseAt = App.Network.PlaygroundClientScriptAPI.GameTime - Danger::GetGhostsStartTime(Playground.Arena.Rules);
+        LogTrace(Time::Format(g_pauseAt), "Playback::Pause");
         Patches::noFlashCar1.Start();
         Patches::noFlashCar2.Start();
     }
 
     void Play() {
-        g_ghostsSetTime = -1;
+        g_pauseAt = -1;
         LogTrace("", "Playback::Play");
         Patches::noFlashCar1.Stop();
         Patches::noFlashCar2.Stop();

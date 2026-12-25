@@ -3,8 +3,8 @@ void RenderWindow() {
     UI::Text("Time::Now: " + Time::Now);
     UI::Text("viewing ghost: " + ViewingGhost());
     UI::Text("g_doSwitchTarget: " + g_doSwitchTarget);
-    UI::Text("g_ghostsSetTime: " + g_ghostsSetTime);
     UI::Text("g_lastSetStartTime: " + g_lastSetStartTime);
+    UI::Text("g_pauseAt: " + g_pauseAt + " (" + Time::Format(g_pauseAt) + ")");
     UI::Text("g_run: " + g_run);
     UI::Text("g_switchingTarget: " + g_switchingTarget);
 
@@ -19,7 +19,7 @@ void RenderWindow() {
     }
 
     UI::BeginDisabled(!ViewingGhost());
-    if (g_ghostsSetTime == -1) {
+    if (g_pauseAt == -1) {
         if (UI::Button(Icons::Pause + " Pause")) {
             Playback::Pause();
         }
