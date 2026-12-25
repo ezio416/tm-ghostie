@@ -156,6 +156,17 @@ namespace Events {
             }
         }
 
+        string EventToString(MLHook::PendingEvent@ event) {
+            string ret = "event (\\$aaf" + event.type + "\\$g) with data <";
+            for (uint i = 0; i < event.data.Length; i++) {
+                if (i > 0) {
+                    ret += ", ";
+                }
+                ret += "\\$aaf" + event.data[i] + "\\$g";
+            }
+            return ret + ">";
+        }
+
         void Start() {
             const string funcName = "Events::ML::Start";
 
@@ -175,17 +186,6 @@ namespace Events {
             MLHook::UnregisterMLHooksAndRemoveInjectedML();
 
             LogTrace("done", "Events::ML::Stop");
-        }
-
-        string EventToString(MLHook::PendingEvent@ event) {
-            string ret = "event (\\$aaf" + event.type + "\\$g) with data <";
-            for (uint i = 0; i < event.data.Length; i++) {
-                if (i > 0) {
-                    ret += ", ";
-                }
-                ret += "\\$aaf" + event.data[i] + "\\$g";
-            }
-            return ret + ">";
         }
     }
 
