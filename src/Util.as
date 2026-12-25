@@ -15,7 +15,12 @@ void InitAsync() {
         S_OverrideVersion = "";
     }
 
-    if (!(g_run = Safety::ShouldRun())) {
+    if (false
+        or !Safety::ShouldRun()
+        or !Permissions::PlayRecords()
+        or !Permissions::ViewRecords()
+    ) {
+        g_run = false;
         return;
     }
 
