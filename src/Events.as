@@ -23,7 +23,8 @@ namespace Events {
     namespace Intercepts {
         const Intercept@[] intercepts = {
             Intercept("CGameScriptHandlerPlaygroundInterface", "CloseInGameMenu", _CloseInGameMenu),
-            Intercept("CSmArenaRulesMode", "Ghosts_SetStartTime", _Ghosts_SetStartTime)
+            Intercept("CSmArenaRulesMode", "Ghosts_SetStartTime", _Ghosts_SetStartTime),
+            Intercept("CGamePlaygroundUIConfig", "Spectator_SetForcedTarget_Ghost", _Spectator_SetForcedTarget_Ghost)
         };
 
         class Intercept {
@@ -128,6 +129,12 @@ namespace Events {
         bool _Ghosts_SetStartTime(CMwStack&in stack, CMwNod@) {
             return Triggers::OnGhostsSetStartTime(stack.CurrentInt(0));
         }
+
+        bool _Spectator_SetForcedTarget_Ghost(CMwStack&in, CMwNod@) {
+            Triggers::OnSpectatorSetForcedTargetGhost();
+
+            return true;
+        }
     }
 
     namespace ML {
@@ -219,6 +226,12 @@ namespace Events {
             const string funcName = "Events::Triggers::OnRecordToggleGhost";
             LogPrint(ML::EventToString(event), funcName);
             // TODO OnRecordToggleGhost
+        }
+
+        void OnSpectatorSetForcedTargetGhost() {
+            const string funcName = "Events::Triggers::OnSpectatorSetForcedTargetGhost";
+            LogPrint("", funcName);
+            // TODO OnSpectatorSetForcedTargetGhost
         }
     }
 }
