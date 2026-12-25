@@ -1,5 +1,9 @@
 [meta]
-name = "PluginTemplate"
+name = "Ghostie"
 author = "Ezio"
 category = "Developer"
-version = "0.0.0"
+version = "27.1.0"
+blocks = [ "ghosts-pp" ]
+
+[script]
+dependencies = [ "CurrentEffects" ]

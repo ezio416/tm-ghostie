@@ -1,8 +1,46 @@
 [Setting category="General" name="Enabled"]
 bool S_Enabled = true;
 
+[Setting category="General" name="Show window"]
+bool S_Window = false;
+
 [Setting category="General" name="Show/hide with game UI"]
 bool S_HideWithGame = true;
 
 [Setting category="General" name="Show/hide with Openplanet UI"]
 bool S_HideWithOP = false;
+
+[Setting category="General" hidden]
+string S_OverrideVersion;
+
+// [SettingsTab name="Safety" icon="ExclamationTriangle" order=0]
+// void SettingsTab_Safety() {
+//     if (Safety::safe) {
+//         UI::Text("safe :)");
+//         return;
+//     }
+
+//     Safety::runAnyway = UI::Checkbox(
+//         "\\$fa0Override safety and run plugin anyway",
+//         Safety::runAnyway
+//     );
+
+//     if (Safety::runAnyway) {
+//         UI::Indent(30.0f);
+
+//         S_OverrideVersion = UI::Checkbox(
+//             "\\$fa0Remember this game version (" + Safety::gameVersion + ")",
+//             S_OverrideVersion.Length > 0
+//         )
+//             ? Safety::gameVersion
+//             : ""
+//         ;
+
+//         UI::Indent(-30.0f);
+
+//     } else {
+//         S_OverrideVersion = "";
+//     }
+
+//     OnSettingsChanged();
+// }

@@ -1,10 +1,20 @@
-const string  PLUGIN_COLOR = "\\$f0a";
-const string  PLUGIN_ICON  = Icons::Code;
+const string  PLUGIN_COLOR = "\\$fff";
+const string  PLUGIN_ICON  = Icons::SnapchatGhost;
 Meta::Plugin@ PLUGIN_META  = Meta::ExecutingPlugin();
 const string  PLUGIN_TITLE = PLUGIN_COLOR + PLUGIN_ICON + "\\$g " + PLUGIN_META.Name;
 
+bool g_run = false;
+
 void Main() {
-    ;
+    InitAsync();
+}
+
+void OnDestroyed() {
+    Cleanup();
+}
+
+void OnDisabled() {
+    OnDestroyed();
 }
 
 void Render() {
@@ -32,8 +42,4 @@ void RenderMenu() {
     if (UI::MenuItem(PLUGIN_TITLE, "", S_Enabled)) {
         S_Enabled = !S_Enabled;
     }
-}
-
-void RenderWindow() {
-    ;
 }
