@@ -21,6 +21,7 @@ void InitAsync() {
     Events::Hooks::Start();
     Events::Intercepts::Start();
     Events::ML::Start();
+    startnew(Loops::RemoveFadeOut);
     Meta::StartWithRunContext(Meta::RunContext::BeforeScripts, Loops::BeforeScripts);
 }
 
