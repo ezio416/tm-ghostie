@@ -1,4 +1,6 @@
 namespace Playback {
+    int pauseAt = -1;
+
     void Pause() {
         auto App = cast<CTrackMania>(GetApp());
 
@@ -10,14 +12,14 @@ namespace Playback {
             return;
         }
 
-        g_pauseAt = App.Network.PlaygroundClientScriptAPI.GameTime - Danger::GetGhostsStartTime(Playground.Arena.Rules);
-        LogTrace(Time::Format(g_pauseAt), "Playback::Pause");
+        pauseAt = App.Network.PlaygroundClientScriptAPI.GameTime - Danger::GetGhostsStartTime(Playground.Arena.Rules);
+        LogTrace(Time::Format(pauseAt), "Playback::Pause");
         Patches::noFlashCar1.Start();
         Patches::noFlashCar2.Start();
     }
 
     void Play() {
-        g_pauseAt = -1;
+        pauseAt = -1;
         LogTrace("", "Playback::Play");
         Patches::noFlashCar1.Stop();
         Patches::noFlashCar2.Stop();

@@ -223,7 +223,7 @@ namespace Events {
         bool OnGhostsSetStartTime(const int time) {
             const string funcName = "Events::Triggers::OnGhostsSetStartTime";
             if (false
-                or g_pauseAt == -1
+                or Playback::pauseAt == -1
                 or time == -1
                 or time == g_lastSetStartTime
             ) {
@@ -266,7 +266,7 @@ namespace Events {
         void OnSpectatorSetForcedTargetGhost() {
             const string funcName = "Events::Triggers::OnSpectatorSetForcedTargetGhost";
             LogTrace("", funcName);
-            if (g_pauseAt != -1) {
+            if (Playback::pauseAt != -1) {
                 g_doSwitchTarget = true;
             }
         }

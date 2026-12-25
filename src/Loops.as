@@ -88,7 +88,7 @@ namespace Loops {
         while (true) {
             yield();
 
-            if (g_pauseAt == -1) {
+            if (Playback::pauseAt == -1) {
                 continue;
             }
 
@@ -103,7 +103,7 @@ namespace Loops {
                 continue;
             }
 
-            g_lastSetStartTime = App.Network.PlaygroundClientScriptAPI.GameTime - g_pauseAt;
+            g_lastSetStartTime = App.Network.PlaygroundClientScriptAPI.GameTime - Playback::pauseAt;
             Mode.Ghosts_SetStartTime(g_lastSetStartTime);
 
             if (g_doSwitchTarget) {

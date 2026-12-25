@@ -4,9 +4,9 @@ void RenderWindow() {
     UI::Text("viewing ghost: " + ViewingGhost());
     UI::Text("g_doSwitchTarget: " + g_doSwitchTarget);
     UI::Text("g_lastSetStartTime: " + g_lastSetStartTime);
-    UI::Text("g_pauseAt: " + g_pauseAt + " (" + Time::Format(g_pauseAt) + ")");
     UI::Text("g_run: " + g_run);
     UI::Text("g_switchingTarget: " + g_switchingTarget);
+    UI::Text("Playback::pauseAt: " + Playback::pauseAt + " (" + Time::Format(Playback::pauseAt) + ")");
 
     auto App = cast<CTrackMania>(GetApp());
     if (App.GameScene !is null) {
@@ -19,7 +19,7 @@ void RenderWindow() {
     }
 
     UI::BeginDisabled(!ViewingGhost());
-    if (g_pauseAt == -1) {
+    if (Playback::pauseAt == -1) {
         if (UI::Button(Icons::Pause + " Pause")) {
             Playback::Pause();
         }
