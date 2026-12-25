@@ -131,9 +131,7 @@ namespace Events {
         }
 
         bool _Spectator_SetForcedTarget_Ghost(CMwStack&in, CMwNod@) {
-            Triggers::OnSpectatorSetForcedTargetGhost();
-
-            return true;
+            return Triggers::OnSpectatorSetForcedTargetGhost();
         }
     }
 
@@ -232,6 +230,8 @@ namespace Events {
 
             LogWarn("blocking " + time, funcName);
 
+            g_whenBlockedSetStartTime = Time::Now;
+
             auto App = cast<CTrackMania>(GetApp());
 
             if (true
@@ -248,7 +248,7 @@ namespace Events {
         void OnRecordSpectate(MLHook::PendingEvent@ event) {
             const string funcName = "Events::Triggers::OnRecordSpectate";
             LogPrint(ML::EventToString(event), funcName);
-            // TODO OnRecordSpectate
+            g_clickedRecordSpectate = true;
         }
 
         void OnRecordToggleGhost(MLHook::PendingEvent@ event) {
@@ -263,12 +263,27 @@ namespace Events {
             // TODO OnRecordUpdatePBGhostVisibility
         }
 
-        void OnSpectatorSetForcedTargetGhost() {
+        bool OnSpectatorSetForcedTargetGhost() {
             const string funcName = "Events::Triggers::OnSpectatorSetForcedTargetGhost";
             LogTrace("", funcName);
+
+            if (true
+                and !g_clickedRecordSpectate
+                and g_whenBlockedSetStartTime > 0
+                and g_whenBlockedSetStartTime + 25 >= Time::Now
+                and ViewingGhost()
+            ) {
+                LogWarn("blocking (blocked start time)", funcName);
+                return false;
+            }
+
+            g_clickedRecordSpectate = false;
+
             if (Playback::pauseAt != -1) {
                 g_doSwitchTarget = true;
             }
+
+            return true;
         }
     }
 }

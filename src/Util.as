@@ -24,6 +24,8 @@ void InitAsync() {
         return;
     }
 
+    g_run = true;
+
     Events::Hooks::Start();
     Events::Intercepts::Start();
     Events::ML::Start();
