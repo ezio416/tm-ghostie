@@ -265,7 +265,7 @@ namespace Events {
 
         void OnSpectatorSetForcedTargetGhost() {
             const string funcName = "Events::Triggers::OnSpectatorSetForcedTargetGhost";
-            LogPrint("", funcName);
+            LogTrace("", funcName);
             if (g_pauseAt != -1) {
                 g_doSwitchTarget = true;
             }
