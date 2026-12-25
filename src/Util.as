@@ -40,3 +40,7 @@ void LogTrace(const string&in msg, const string&in funcName = "") {
 void LogWarn(const string&in msg, const string&in funcName = "") {
     warn((funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg);
 }
+
+bool ViewingGhost() {
+    return CurrentEffects::StatusViewMode() == CurrentEffects::ViewMode::Replay;
+}
