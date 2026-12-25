@@ -24,7 +24,7 @@ void InitAsync() {
     Events::ML::Start();
     Meta::StartWithRunContext(Meta::RunContext::BeforeScripts, Loops::BeforeScripts);
     startnew(Loops::RemoveFadeOut);
-    startnew(Loops::SetGhostStartTime);
+    startnew(Loops::SetGhostsStartTime);
 }
 
 void LogError(const string&in msg, const string&in funcName = "") {

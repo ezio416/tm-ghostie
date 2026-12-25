@@ -74,8 +74,8 @@ namespace Loops {
         }
     }
 
-    void SetGhostStartTime() {
-        const string funcName = "Loops::SetGhostStartTime";
+    void SetGhostsStartTime() {
+        // const string funcName = "Loops::SetGhostStartTime";
 
         if (setGhostsStartTime) {
             return;
