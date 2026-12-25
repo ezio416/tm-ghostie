@@ -8,6 +8,7 @@ namespace Danger {
 
     // offsets
     const uint16 O_APP_BACK_TO_MAIN_MENU_REQUESTED = GetMemberOffset("CGameCtnApp", "Editor") - 0x24;
+    const uint16 O_ARENA_RULES_GHOSTS_START        = GetMemberOffset("CSmArenaRules", "RulesStateEndTime") + 0x4;
     const uint16 O_SCENE_MANAGER_COUNT             = 0x8;
     const uint16 O_SCENE_MANAGERS                  = 0x10;
 
@@ -37,11 +38,126 @@ namespace Danger {
         return Dev::ForceCast<NGameGhostClips_SMgr@>(nod).Get();
     }
 
+    uint GetGhostsStartTime(CSmArenaRules@ Rules) {
+        if (!Safety::ShouldRun()) {
+            return 0;
+        }
+
+        return Dev::GetOffsetUint32(Rules, O_ARENA_RULES_GHOSTS_START);
+    }
+
     uint16 GetMemberOffset(const string&in className, const string&in memberName) {
         return Reflection::GetType(className).GetMember(memberName).Offset;
     }
 
     uint64 GetPointer(CMwNod@ Nod) {
         return Dev::ForceCast<uint64>(Nod).Get();
+    }
+}
+
+namespace Patches {
+    Patch noFlashCar1("f3 0f 11 91 ?? ?? 00 00 76 17 0f 2f 91", "90 90 90 90 90 90 90 90");
+    Patch noFlashCar2("cd cc 4c 3e f3 0f 11 89 ?? ?? 00 00 c3", "90 90 90 90 90 90 90 90", 0x4);
+
+    const Patch@[] patches = {
+        noFlashCar1,
+        noFlashCar2
+    };
+
+    class Patch {
+        bool   active = false;
+        uint64 byteCount;
+        string newBytes;
+        uint64 offset;
+        string oldBytes;
+        string pattern;
+        uint64 ptr;
+
+        Patch(const string&in pattern, const string&in newBytes, const uint64 offset = 0x0) {
+            const string funcName = "Patches::Patch";
+
+            this.pattern = pattern;
+            this.newBytes = newBytes;
+            this.offset = offset;
+
+            ptr = Dev::FindPattern(pattern);
+            if (ptr == 0x0) {
+                LogWarn("pattern not found: " + pattern, funcName);
+                return;
+            }
+
+            byteCount = (newBytes.Trim().Length + 1) / 3;
+            oldBytes = Read();
+        }
+
+        string Read() {
+            return ptr == 0x0 ? "" : Dev::Read(ptr + offset, byteCount);
+        }
+
+        void Start() {
+            if (false
+                or active
+                or ptr == 0x0
+                or newBytes.Length == 0
+            ) {
+                return;
+            }
+
+            const string funcName = "Patches::Patch::Start";
+
+            const string existing = Read();
+            if (existing != oldBytes) {
+                LogWarn(
+                    "unexpected bytes at " + Text::FormatPointer(ptr)
+                        + ", found " + existing + " instead of " + oldBytes,
+                    funcName
+                );
+                return;
+            }
+
+            Dev::Patch(ptr + offset, newBytes);
+            LogTrace(
+                "patched bytes at " + Text::FormatPointer(ptr) + " to " + newBytes + " (was " + existing + ")",
+                funcName
+            );
+            active = true;
+        }
+
+        void Stop() {
+            if (false
+                or !active
+                or ptr == 0x0
+                or oldBytes.Length == 0
+            ) {
+                return;
+            }
+
+            const string funcName = "Patches::Patch::Stop";
+
+            const string existing = Dev::Read(ptr + offset, (newBytes.Trim().Length + 1) / 3);
+            if (existing != newBytes) {
+                LogWarn(
+                    "unexpected bytes at " + Text::FormatPointer(ptr)
+                        + ", found " + existing + " instead of " + newBytes,
+                    funcName
+                );
+                return;
+            }
+
+            Dev::Patch(ptr + offset, oldBytes);
+            LogTrace(
+                "patched bytes at " + Text::FormatPointer(ptr) + " back to " + oldBytes + " (was " + existing + ")",
+                funcName
+            );
+            active = false;
+        }
+    }
+
+    void Stop() {
+        for (uint i = patches.Length; i --> 0;) {
+            patches[i].Stop();
+        }
+
+        LogTrace("done", "Patches::Stop");
     }
 }

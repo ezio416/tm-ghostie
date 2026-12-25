@@ -3,7 +3,11 @@ const string  PLUGIN_ICON  = Icons::SnapchatGhost;
 Meta::Plugin@ PLUGIN_META  = Meta::ExecutingPlugin();
 const string  PLUGIN_TITLE = PLUGIN_COLOR + PLUGIN_ICON + "\\$g " + PLUGIN_META.Name;
 
-bool g_run = false;
+bool g_doSwitchTarget   = false;
+int  g_ghostsSetTime    = -1;
+int  g_lastSetStartTime = -1;
+bool g_run              = false;
+bool g_switchingTarget  = false;
 
 void Main() {
     InitAsync();

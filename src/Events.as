@@ -222,9 +222,27 @@ namespace Events {
 
         bool OnGhostsSetStartTime(const int time) {
             const string funcName = "Events::Triggers::OnGhostsSetStartTime";
-            LogPrint("time: " + time, funcName);
-            // TODO OnGhostsSetStartTime
-            return true;
+            if (false
+                or time == g_lastSetStartTime
+                or time == -1
+                or g_ghostsSetTime == -1
+            ) {
+                return true;
+            }
+
+            LogWarn("blocking " + time, funcName);
+
+            auto App = cast<CTrackMania>(GetApp());
+
+            if (true
+                and App.CurrentPlayground !is null
+                and App.CurrentPlayground.UIConfigs.Length > 0
+                and App.CurrentPlayground.UIConfigs[0] !is null
+            ) {
+                App.CurrentPlayground.UIConfigs[0].Spectator_SetForcedTarget_Ghost(MwId(2));
+            }
+
+            return false;
         }
 
         void OnRecordSpectate(MLHook::PendingEvent@ event) {
@@ -248,7 +266,9 @@ namespace Events {
         void OnSpectatorSetForcedTargetGhost() {
             const string funcName = "Events::Triggers::OnSpectatorSetForcedTargetGhost";
             LogPrint("", funcName);
-            // TODO OnSpectatorSetForcedTargetGhost
+            if (g_ghostsSetTime != -1) {
+                g_doSwitchTarget = true;
+            }
         }
     }
 }

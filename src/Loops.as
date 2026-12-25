@@ -1,6 +1,7 @@
 namespace Loops {
-    bool beforeScripts = false;
-    bool removeFadeOut = false;
+    bool beforeScripts      = false;
+    bool removeFadeOut      = false;
+    bool setGhostsStartTime = false;
 
     void BeforeScripts() {
         // const string funcName = "Loops::BeforeScripts";
@@ -69,6 +70,52 @@ namespace Loops {
 
             while (Network.ClientManiaAppPlayground !is null) {
                 yield();
+            }
+        }
+    }
+
+    void SetGhostStartTime() {
+        const string funcName = "Loops::SetGhostStartTime";
+
+        if (setGhostsStartTime) {
+            return;
+        }
+
+        setGhostsStartTime = true;
+
+        auto App = cast<CTrackMania>(GetApp());
+
+        while (true) {
+            yield();
+
+            if (g_ghostsSetTime == -1) {
+                continue;
+            }
+
+            auto Mode = cast<CSmArenaRulesMode>(App.PlaygroundScript);
+            if (false
+                or Mode is null
+                or !ViewingGhost()
+            ) {
+                g_doSwitchTarget = false;
+                g_switchingTarget = false;
+                Playback::Play();
+                continue;
+            }
+
+            g_lastSetStartTime = App.Network.PlaygroundClientScriptAPI.GameTime - g_ghostsSetTime;
+            Mode.Ghosts_SetStartTime(g_lastSetStartTime);
+
+            if (g_doSwitchTarget) {
+                g_doSwitchTarget = false;
+                g_switchingTarget = true;
+                Patches::noFlashCar1.Stop();
+                Patches::noFlashCar2.Stop();
+
+            } else if (g_switchingTarget) {
+                g_switchingTarget = false;
+                Patches::noFlashCar1.Start();
+                Patches::noFlashCar2.Start();
             }
         }
     }

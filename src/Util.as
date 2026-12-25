@@ -2,6 +2,7 @@ void Cleanup() {
     Events::Hooks::Stop();
     Events::Intercepts::Stop();
     Events::ML::Stop();
+    Patches::Stop();
 }
 
 void InitAsync() {
@@ -21,8 +22,9 @@ void InitAsync() {
     Events::Hooks::Start();
     Events::Intercepts::Start();
     Events::ML::Start();
-    startnew(Loops::RemoveFadeOut);
     Meta::StartWithRunContext(Meta::RunContext::BeforeScripts, Loops::BeforeScripts);
+    startnew(Loops::RemoveFadeOut);
+    startnew(Loops::SetGhostStartTime);
 }
 
 void LogError(const string&in msg, const string&in funcName = "") {
@@ -42,5 +44,12 @@ void LogWarn(const string&in msg, const string&in funcName = "") {
 }
 
 bool ViewingGhost() {
-    return CurrentEffects::StatusViewMode() == CurrentEffects::ViewMode::Replay;
+    auto App = cast<CTrackMania>(GetApp());
+
+    return true
+        and App.PlaygroundScript !is null
+        and App.PlaygroundScript.UIManager !is null
+        and App.PlaygroundScript.UIManager.UIAll !is null
+        and App.PlaygroundScript.UIManager.UIAll.ForceSpectator
+    ;
 }
