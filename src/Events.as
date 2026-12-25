@@ -140,7 +140,8 @@ namespace Events {
     namespace ML {
         const MLHook::HookMLEventsByType@[] hooks = {
             RecordSpectate(),
-            RecordToggleGhost()
+            RecordToggleGhost(),
+            RecordUpdatePBGhostVisibility()
         };
 
         class RecordSpectate : MLHook::HookMLEventsByType {
@@ -160,6 +161,16 @@ namespace Events {
 
             void OnEvent(MLHook::PendingEvent@ event) override {
                 Triggers::OnRecordToggleGhost(event);
+            }
+        }
+
+        class RecordUpdatePBGhostVisibility : MLHook::HookMLEventsByType {
+            RecordUpdatePBGhostVisibility() {
+                super("TMGame_Record_UpdatePBGhostVisibility");
+            }
+
+            void OnEvent(MLHook::PendingEvent@ event) override {
+                Triggers::OnRecordUpdatePBGhostVisibility(event);
             }
         }
 
@@ -226,6 +237,12 @@ namespace Events {
             const string funcName = "Events::Triggers::OnRecordToggleGhost";
             LogPrint(ML::EventToString(event), funcName);
             // TODO OnRecordToggleGhost
+        }
+
+        void OnRecordUpdatePBGhostVisibility(MLHook::PendingEvent@ event) {
+            const string funcName = "Events::Triggers::OnRecordUpdatePBGhostVisibility";
+            LogPrint(ML::EventToString(event), funcName);
+            // TODO OnRecordUpdatePBGhostVisibility
         }
 
         void OnSpectatorSetForcedTargetGhost() {
