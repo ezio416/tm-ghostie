@@ -22,7 +22,8 @@ namespace Events {
 
     namespace Intercepts {
         const Intercept@[] intercepts = {
-            Intercept("CGameScriptHandlerPlaygroundInterface", "CloseInGameMenu", _CloseInGameMenu)
+            Intercept("CGameScriptHandlerPlaygroundInterface", "CloseInGameMenu", _CloseInGameMenu),
+            Intercept("CSmArenaRulesMode", "Ghosts_SetStartTime", _Ghosts_SetStartTime)
         };
 
         class Intercept {
@@ -116,12 +117,16 @@ namespace Events {
             LogTrace("done", "Events::Intercepts::Stop");
         }
 
-        bool _CloseInGameMenu(CMwStack&in stack, CMwNod@ nod) {
+        bool _CloseInGameMenu(CMwStack&in stack, CMwNod@) {
             if (stack.CurrentEnum(0) == int(CGameScriptHandlerPlaygroundInterface::EInGameMenuResult::Quit)) {
                 Triggers::OnCloseInGameMenu();
             }
 
             return true;
+        }
+
+        bool _Ghosts_SetStartTime(CMwStack&in stack, CMwNod@) {
+            return Triggers::OnGhostsSetStartTime(stack.CurrentInt(0));
         }
     }
 
@@ -195,6 +200,13 @@ namespace Events {
             const string funcName = "Events::Triggers::OnCloseInGameMenu";
             LogPrint("", funcName);
             // TODO OnCloseInGameMenu
+        }
+
+        bool OnGhostsSetStartTime(const int time) {
+            const string funcName = "Events::Triggers::OnGhostsSetStartTime";
+            LogPrint("time: " + time, funcName);
+            // TODO OnGhostsSetStartTime
+            return true;
         }
 
         void OnRecordSpectate(MLHook::PendingEvent@ event) {
