@@ -6,4 +6,4 @@ version = "27.1.0"
 blocks = [ "ghosts-pp" ]
 
 [script]
-dependencies = [ "CurrentEffects" ]
+dependencies = [ "CurrentEffects", "MLHook" ]
