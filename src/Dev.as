@@ -2,6 +2,8 @@
 // - this should make it easier for maintainers and reviewers
 // - namespaced so source files can be grepped for "Danger::"
 
+// valid for game version 2026-12-01_21_31
+
 namespace Danger {
     // indices
     const uint I_SCENE_GHOST_CLIPS_MGR = 37;
