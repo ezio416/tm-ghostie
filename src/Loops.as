@@ -1,5 +1,6 @@
 namespace Loops {
     bool beforeScripts      = false;
+    bool kinematicsPatch    = false;
     bool removeFadeOut      = false;
     bool setGhostsStartTime = false;
 
@@ -23,6 +24,26 @@ namespace Loops {
                 while (Danger::GetBackToMainMenuRequested(App)) {
                     yield();
                 }
+            }
+        }
+    }
+
+    void KinematicsPatch() {
+        // const string funcName = "Loops::KinematicsPatch";
+
+        if (kinematicsPatch) {
+            return;
+        }
+
+        kinematicsPatch = true;
+
+        while (true) {
+            yield();
+
+            if (ViewingGhost()) {
+                Patches::kinematics.Start();
+            } else {
+                Patches::kinematics.Stop();
             }
         }
     }

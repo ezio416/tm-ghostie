@@ -58,10 +58,12 @@ namespace Danger {
 }
 
 namespace Patches {
+    Patch kinematics("89 91 ?? ?? 00 00 8b 05 ?? ?? ?? ?? 48 89 7c", "90 90 90 90 90 90");
     Patch noFlashCar1("f3 0f 11 91 ?? ?? 00 00 76 17 0f 2f 91", "90 90 90 90 90 90 90 90");
     Patch noFlashCar2("cd cc 4c 3e f3 0f 11 89 ?? ?? 00 00 c3", "90 90 90 90 90 90 90 90", 0x4);
 
     const Patch@[] patches = {
+        kinematics,
         noFlashCar1,
         noFlashCar2
     };
