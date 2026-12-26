@@ -12,8 +12,8 @@ namespace Danger {
     const uint16 O_APP_BACK_TO_MAIN_MENU_REQUESTED = GetMemberOffset("CGameCtnApp", "Editor") - 0x24;
     const uint16 O_ARENA_RULES_GHOSTS_START        = GetMemberOffset("CSmArenaRules", "RulesStateEndTime") + 0x4;
     const uint16 O_CLIP_PLAYER_CURRENT_TIME        = GetMemberOffset("CGameCtnMediaClipPlayer", "EdMediaTracks") + 0x2d0;
-    const uint16 O_CLIPS_MGR_MAIN_CLIP             = 0x30;
-    const uint16 O_CLIPS_MGR_PB_CLIP               = 0x50;
+    const uint16 O_CLIPS_MGR_MAIN_CLIP_PLAYER      = 0x30;
+    const uint16 O_CLIPS_MGR_PB_CLIP_PLAYER        = 0x50;
     const uint16 O_SCENE_MANAGER_COUNT             = 0x8;
     const uint16 O_SCENE_MANAGERS                  = 0x10;
 
@@ -25,12 +25,12 @@ namespace Danger {
         return Dev::GetOffsetUint32(App, O_APP_BACK_TO_MAIN_MENU_REQUESTED) > 0;
     }
 
-    float GetClipCurrentTime(CGameCtnMediaClipPlayer@ Clip) {
+    float GetClipPlayerCurrentTime(CGameCtnMediaClipPlayer@ ClipPlayer) {
         if (!Safety::ShouldRun()) {
             return 0.0f;
         }
 
-        return Dev::GetOffsetFloat(Clip, O_CLIP_PLAYER_CURRENT_TIME);
+        return Dev::GetOffsetFloat(ClipPlayer, O_CLIP_PLAYER_CURRENT_TIME);
     }
 
     NGameGhostClips_SMgr@ GetGhostClipsManager(ISceneVis@ Scene) {
@@ -59,12 +59,12 @@ namespace Danger {
         return Dev::GetOffsetUint32(Rules, O_ARENA_RULES_GHOSTS_START);
     }
 
-    CGameCtnMediaClipPlayer@ GetMainClip(NGameGhostClips_SMgr@ Mgr) {
+    CGameCtnMediaClipPlayer@ GetMainClipPlayer(NGameGhostClips_SMgr@ Mgr) {
         if (!Safety::ShouldRun()) {
             return null;
         }
 
-        auto nod = Dev::GetOffsetNod(Mgr, O_CLIPS_MGR_MAIN_CLIP);
+        auto nod = Dev::GetOffsetNod(Mgr, O_CLIPS_MGR_MAIN_CLIP_PLAYER);
         if (nod is null) {
             return null;
         }
@@ -76,12 +76,12 @@ namespace Danger {
         return Reflection::GetType(className).GetMember(memberName).Offset;
     }
 
-    CGameCtnMediaClipPlayer@ GetPBClip(NGameGhostClips_SMgr@ Mgr) {
+    CGameCtnMediaClipPlayer@ GetPBClipPlayer(NGameGhostClips_SMgr@ Mgr) {
         if (!Safety::ShouldRun()) {
             return null;
         }
 
-        auto nod = Dev::GetOffsetNod(Mgr, O_CLIPS_MGR_PB_CLIP);
+        auto nod = Dev::GetOffsetNod(Mgr, O_CLIPS_MGR_PB_CLIP_PLAYER);
         if (nod is null) {
             return null;
         }
@@ -93,12 +93,12 @@ namespace Danger {
         return Dev::ForceCast<uint64>(Nod).Get();
     }
 
-    void SetClipCurrentTime(CGameCtnMediaClipPlayer@ Clip, const float time) {
+    void SetClipPlayerCurrentTime(CGameCtnMediaClipPlayer@ ClipPlayer, const float time) {
         if (!Safety::ShouldRun()) {
             return;
         }
 
-        Dev::SetOffset(Clip, O_CLIP_PLAYER_CURRENT_TIME, time);
+        Dev::SetOffset(ClipPlayer, O_CLIP_PLAYER_CURRENT_TIME, time);
     }
 }
 

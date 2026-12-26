@@ -490,9 +490,9 @@ namespace Events {
             return true;
         }
 
-        void OnUpdateGPSClipTime(CGameCtnMediaClipPlayer@ Clip) {
+        void OnUpdateGPSClipTime(CGameCtnMediaClipPlayer@ ClipPlayer) {
             const string funcName = "Events::Triggers::OnUpdateGPSClipTime";
-            LogPrint(Clip.IdName, funcName);
+            LogPrint(ClipPlayer.IdName, funcName);
             // TODO OnUpdateGPSClipTime
         }
     }
