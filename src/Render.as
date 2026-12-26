@@ -15,10 +15,21 @@ void RenderWindow() {
 
     auto App = cast<CTrackMania>(GetApp());
     if (App.GameScene !is null) {
-        auto mgr = Danger::GetGhostClipsManager(App.GameScene);
-        if (mgr !is null) {
-            for (uint i = 0; i < mgr.Ghosts.Length; i++) {
-                UI::Text(Text::FormatPointer(Dev::ForceCast<uint>(mgr.Ghosts[i].VisEntUId).Get()));
+        auto Mgr = Danger::GetGhostClipsManager(App.GameScene);
+        if (Mgr !is null) {
+            for (uint i = 0; i < Mgr.Ghosts.Length; i++) {
+                UI::Text(Text::FormatPointer(Dev::ForceCast<uint>(Mgr.Ghosts[i].VisEntUId).Get()));
+            }
+
+            UI::Separator();
+
+            auto MainClip = Danger::GetMainClip(Mgr);
+            if (MainClip !is null) {
+                UI::Text("main clip: " + Danger::GetClipCurrentTime(MainClip));
+            }
+            auto PBClip = Danger::GetPBClip(Mgr);
+            if (PBClip !is null) {
+                UI::Text("pb clip: " + Danger::GetClipCurrentTime(PBClip));
             }
         }
     }
