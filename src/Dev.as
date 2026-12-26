@@ -69,15 +69,15 @@ namespace Patches {
     };
 
     class Patch {
-        bool   active = false;
-        uint64 byteCount;
+        bool   active    = false;
+        uint   byteCount = 0x0;
         string newBytes;
-        uint64 offset;
+        uint   offset;
         string oldBytes;
         string pattern;
         uint64 ptr;
 
-        Patch(const string&in pattern, const string&in newBytes, const uint64 offset = 0x0) {
+        Patch(const string&in pattern, const string&in newBytes, const uint offset = 0x0) {
             const string funcName = "Patches::Patch";
 
             this.pattern = pattern;
@@ -85,7 +85,7 @@ namespace Patches {
             this.offset = offset;
 
             ptr = Dev::FindPattern(pattern);
-            if (ptr == 0x0) {
+            if (ptr == NULL) {
                 LogWarn("pattern not found: " + pattern, funcName);
                 return;
             }
@@ -94,14 +94,14 @@ namespace Patches {
             oldBytes = Read();
         }
 
-        string Read() {
-            return ptr == 0x0 ? "" : Dev::Read(ptr + offset, byteCount);
+        string Read() const {
+            return ptr == NULL ? "" : Dev::Read(ptr + offset, byteCount);
         }
 
         void Start() {
             if (false
                 or active
-                or ptr == 0x0
+                or ptr == NULL
                 or newBytes.Length == 0
             ) {
                 return;
@@ -112,7 +112,7 @@ namespace Patches {
             const string existing = Read();
             if (existing != oldBytes) {
                 LogWarn(
-                    "unexpected bytes at " + Text::FormatPointer(ptr)
+                    "unexpected bytes at " + Text::FormatPointer(ptr + offset)
                         + ", found " + existing + " instead of " + oldBytes,
                     funcName
                 );
@@ -121,7 +121,7 @@ namespace Patches {
 
             Dev::Patch(ptr + offset, newBytes);
             LogTrace(
-                "patched bytes at " + Text::FormatPointer(ptr) + " to " + newBytes + " (was " + existing + ")",
+                "patched bytes at " + Text::FormatPointer(ptr + offset) + " to " + newBytes + " (was " + existing + ")",
                 funcName
             );
             active = true;
@@ -130,7 +130,7 @@ namespace Patches {
         void Stop() {
             if (false
                 or !active
-                or ptr == 0x0
+                or ptr == NULL
                 or oldBytes.Length == 0
             ) {
                 return;
@@ -141,7 +141,7 @@ namespace Patches {
             const string existing = Dev::Read(ptr + offset, (newBytes.Trim().Length + 1) / 3);
             if (existing != newBytes) {
                 LogWarn(
-                    "unexpected bytes at " + Text::FormatPointer(ptr)
+                    "unexpected bytes at " + Text::FormatPointer(ptr + offset)
                         + ", found " + existing + " instead of " + newBytes,
                     funcName
                 );
@@ -150,7 +150,8 @@ namespace Patches {
 
             Dev::Patch(ptr + offset, oldBytes);
             LogTrace(
-                "patched bytes at " + Text::FormatPointer(ptr) + " back to " + oldBytes + " (was " + existing + ")",
+                "patched bytes at " + Text::FormatPointer(ptr + offset)
+                    + " back to " + oldBytes + " (was " + existing + ")",
                 funcName
             );
             active = false;

@@ -9,6 +9,9 @@ void RenderWindow() {
     UI::Text("g_switchingTarget: " + g_switchingTarget);
     UI::Text("g_whenBlockedSetStartTime: " + g_whenBlockedSetStartTime);
     UI::Text("Playback::pauseAt: " + Playback::pauseAt + " (" + Time::Format(Playback::pauseAt) + ")");
+    UI::Text("Events::Hooks::updateClipTime.ptr: " + Text::FormatPointer(Events::Hooks::updateClipTime.ptr));
+    UI::Text("Events::Hooks::updateClipTime.cavePtr: " + Text::FormatPointer(Events::Hooks::updateClipTime.cavePtr));
+    UI::Text("Events::Hooks::updateClipTime.oldBytes: " + Events::Hooks::updateClipTime.oldBytes);
 
     auto App = cast<CTrackMania>(GetApp());
     if (App.GameScene !is null) {

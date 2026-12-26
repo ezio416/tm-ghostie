@@ -2,6 +2,7 @@ void Cleanup() {
     Events::Hooks::Stop();
     Events::Intercepts::Stop();
     Events::ML::Stop();
+
     Patches::Stop();
 }
 
@@ -26,9 +27,10 @@ void InitAsync() {
 
     g_run = true;
 
-    Events::Hooks::Start();
+    Events::Hooks::updateClipTime.Start();
     Events::Intercepts::Start();
     Events::ML::Start();
+
     Meta::StartWithRunContext(Meta::RunContext::BeforeScripts, Loops::BeforeScripts);
     startnew(Loops::KinematicsPatch);
     startnew(Loops::RemoveFadeOut);

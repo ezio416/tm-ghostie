@@ -1,22 +1,226 @@
 namespace Events {
     namespace Hooks {
-        class Hook {
-            ;
-        }
+        const uint JMP     = 0x1;  // length of JMP instruction
+        const uint JMP_OFF = 0x4;  // length of JMP instruction's relative offset
 
-        void Start() {
-            const string funcName = "Events::Hooks::Start";
+        FunctionHook updateClipTime(
+            "f3 0f 59 c7 f3 0f 5d c8 e8 ?? ?? ?? ?? 0f 2f",
+            "Events::Hooks::_UpdateClipTime",
+            0x8
+        );
 
-            if (!g_run) {
-                LogWarn("plugin is not running", funcName);
-                return;
+        const Hook@[] hooks = {
+            updateClipTime
+        };
+
+        /*
+        hooking at exactly a jump or call instruction causes an issue - because it jumps to
+        a relative offset, and we move the exact bytes that were at our hook location to the
+        cave, the game jumps into our cave, then jumps to a relative offset from the cave,
+        which is likely null bytes, so it crashes. to fix this, when hooking we adjust the
+        relative offset from the cave so the execution path hits the intended instruction.
+        */
+        class FunctionHook : Hook {
+            private bool funcHookActive = false;
+            uint64       funcPtr        = NULL;
+            int          newRelOffset   = 0x0;
+            int          oldRelOffset   = 0x0;
+
+            FunctionHook(
+                const string&in pattern,
+                const string&in func,
+                const uint      offset  = 0x0,
+                const uint      padding = 0x0
+            ) {
+                super(pattern, func, offset, padding);
             }
 
-            ;
+            bool Start() override {
+                if (false
+                    or byteCount != JMP + JMP_OFF
+                    or !Hook::Start()
+                ) {
+                    return false;
+                }
+
+                if (funcHookActive) {
+                    return true;
+                }
+
+                const string funcName = "Events::Hooks::FunctionHook::Start";
+
+                oldRelOffset = Dev::ReadInt32(cavePtr + JMP);
+                funcPtr = ptr + offset + JMP + JMP_OFF + oldRelOffset;
+                newRelOffset = funcPtr - cavePtr - (JMP + JMP_OFF);
+
+                Dev::Write(cavePtr + JMP, newRelOffset);
+
+                LogTrace(
+                    "fixed relative offset for " + func + " (cave at " + Text::FormatPointer(cavePtr)
+                        + ", intended jump location is " + (Text::FormatPointer(funcPtr)) + ")",
+                    funcName
+                );
+                funcHookActive = true;
+                return true;
+            }
+
+            bool Stop() override {
+                if (false
+                    or !funcHookActive
+                    or cavePtr == NULL
+                ) {
+                    return false;
+                }
+
+                const string funcName = "Events::Hooks::FunctionHook::Stop";
+
+                Dev::Write(cavePtr + JMP, oldRelOffset);
+
+                LogTrace("restored relative offset for " + func, funcName);
+                funcHookActive = false;
+                return Hook::Stop();
+            }
+        }
+
+        class Hook {
+            bool           active    = false;
+            uint           byteCount = 0x0;
+            uint64         cavePtr   = NULL;
+            string         func;
+            Dev::HookInfo@ hook;
+            uint           offset;
+            string         oldBytes;
+            uint           padding;
+            string         pattern;
+            uint64         ptr;
+
+            /*
+            who says angelscript doesn't have reflection?
+            */
+            string get_className() const final {
+                if (cast<FunctionHook>(this) !is null) {
+                    return "Events::Hooks::FunctionHook";
+                }
+
+                return "Events::Hooks::Hook";
+            }
+
+            Hook(const string&in pattern, const string&in func, const uint offset = 0x0, const uint padding = 0x0) {
+                const string funcName = className;
+
+                this.pattern = pattern;
+                this.func = func;
+                this.offset = offset;
+                this.padding = padding;
+
+                ptr = Dev::FindPattern(pattern);
+                if (ptr == NULL) {
+                    LogWarn("pattern not found: " + pattern, funcName);
+                    return;
+                }
+
+                byteCount = JMP + JMP_OFF + padding;
+                oldBytes = Read();
+            }
+
+            ~Hook() {
+                Stop();
+            }
+
+            string Read() const {
+                return ptr == NULL ? "" : Dev::Read(ptr + offset, byteCount);
+            }
+
+            /*
+            returns true when the hook is active, whether or not it already was
+            */
+            bool Start() {
+                if (false
+                    or active
+                    or cavePtr != NULL
+                    or hook !is null
+                ) {
+                    return true;
+                }
+
+                if (false
+                    or ptr == NULL
+                    or func.Length == 0
+                ) {
+                    return false;
+                }
+
+                const string funcName = "Events::Hooks::Hook::Start";
+
+                const string existing = Read();
+                if (existing != oldBytes) {
+                    LogWarn(
+                        "unexpected bytes at " + Text::FormatPointer(ptr + offset)
+                            + ", found " + existing + " instead of " + oldBytes,
+                        funcName
+                    );
+                    return false;
+                }
+
+                try {
+                    @hook = Dev::Hook(ptr + offset, padding, func);
+                    cavePtr = ptr + offset + JMP + JMP_OFF + Dev::ReadInt32(ptr + offset + JMP);
+                    active = true;
+                    LogTrace("hooked " + func + " at " + Text::FormatPointer(ptr + offset), funcName);
+                    return true;
+                } catch {
+                    LogError(getExceptionInfo(), funcName);
+                    return false;
+                }
+            }
+
+            /*
+            returns true when we actually did work to unhook
+            */
+            bool Stop() {
+                if (false
+                    or !active
+                    or cavePtr == NULL
+                    or hook is null
+                    or ptr == NULL
+                    or func.Length == 0
+                ) {
+                    return false;
+                }
+
+                const string funcName = "Events::Hooks::Hook::Stop";
+
+                const uint64 existing = ptr + offset + JMP + JMP_OFF + Dev::ReadInt32(ptr + offset + JMP);
+                if (existing != cavePtr) {
+                    LogWarn(
+                        "unexpected pointer at " + Text::FormatPointer(ptr + offset)
+                            + ", found " + Text::FormatPointer(existing)
+                            + " instead of " + Text::FormatPointer(cavePtr),
+                        funcName
+                    );
+                }
+
+                Dev::Unhook(hook);
+                @hook = null;
+                cavePtr = NULL;
+                active = false;
+                LogTrace("unhooked " + func + " from " + Text::FormatPointer(ptr + offset), funcName);
+                return true;
+            }
         }
 
         void Stop() {
-            ;
+            for (uint i = hooks.Length; i --> 0;) {
+                hooks[i].Stop();
+            }
+
+            LogTrace("done", "Events::Hooks::Stop");
+        }
+
+        void _UpdateClipTime(CGameCtnMediaClipPlayer@ rbx) {
+            if (rbx !is null) {
+                Triggers::OnUpdateClipTime(rbx);
+            }
         }
     }
 
@@ -284,6 +488,12 @@ namespace Events {
             }
 
             return true;
+        }
+
+        void OnUpdateClipTime(CGameCtnMediaClipPlayer@ Player) {
+            const string funcName = "Events::Triggers::OnUpdateClipTime";
+            LogPrint(Player.IdName, funcName);
+            // TODO OnUpdateClipTime
         }
     }
 }

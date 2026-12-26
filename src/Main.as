@@ -1,3 +1,4 @@
+const uint64  NULL         = 0x0;
 const string  PLUGIN_COLOR = "\\$fff";
 const string  PLUGIN_ICON  = Icons::SnapchatGhost;
 Meta::Plugin@ PLUGIN_META  = Meta::ExecutingPlugin();
