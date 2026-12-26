@@ -27,7 +27,7 @@ void InitAsync() {
 
     g_run = true;
 
-    Events::Hooks::updateClipTime.Start();
+    Events::Hooks::updateGPSClipTime.Start();
     Events::Intercepts::Start();
     Events::ML::Start();
 

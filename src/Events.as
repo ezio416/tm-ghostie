@@ -3,14 +3,14 @@ namespace Events {
         const uint JMP     = 0x1;  // length of JMP instruction
         const uint JMP_OFF = 0x4;  // length of JMP instruction's relative offset
 
-        FunctionHook updateClipTime(
+        FunctionHook updateGPSClipTime(
             "f3 0f 59 c7 f3 0f 5d c8 e8 ?? ?? ?? ?? 0f 2f",
-            "Events::Hooks::_UpdateClipTime",
+            "Events::Hooks::_UpdateGPSClipTime",
             0x8
         );
 
         const Hook@[] hooks = {
-            updateClipTime
+            updateGPSClipTime
         };
 
         /*
@@ -217,9 +217,9 @@ namespace Events {
             LogTrace("done", "Events::Hooks::Stop");
         }
 
-        void _UpdateClipTime(CGameCtnMediaClipPlayer@ rbx) {
+        void _UpdateGPSClipTime(CGameCtnMediaClipPlayer@ rbx) {
             if (rbx !is null) {
-                Triggers::OnUpdateClipTime(rbx);
+                Triggers::OnUpdateGPSClipTime(rbx);
             }
         }
     }
@@ -490,10 +490,10 @@ namespace Events {
             return true;
         }
 
-        void OnUpdateClipTime(CGameCtnMediaClipPlayer@ Player) {
-            const string funcName = "Events::Triggers::OnUpdateClipTime";
-            LogPrint(Player.IdName, funcName);
-            // TODO OnUpdateClipTime
+        void OnUpdateGPSClipTime(CGameCtnMediaClipPlayer@ Clip) {
+            const string funcName = "Events::Triggers::OnUpdateGPSClipTime";
+            LogPrint(Clip.IdName, funcName);
+            // TODO OnUpdateGPSClipTime
         }
     }
 }
