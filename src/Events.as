@@ -501,7 +501,7 @@ namespace Events {
                 and !g_clickedRecordSpectate
                 and g_whenBlockedSetStartTime > 0
                 and g_whenBlockedSetStartTime + 25 >= Time::Now
-                and ViewingGhost()
+                and SpectatingGhost()
             ) {
                 LogWarn("blocking (blocked start time)", funcName);
                 return false;

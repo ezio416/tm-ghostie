@@ -56,7 +56,7 @@ void LogWarn(const string&in msg, const string&in funcName = "") {
     warn((funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg);
 }
 
-bool ViewingGhost() {
+bool SpectatingGhost() {
     auto App = cast<CTrackMania>(GetApp());
 
     return true

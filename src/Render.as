@@ -1,7 +1,7 @@
 void RenderWindow() {
     UI::Text("Time::FrameCount: " + Time::FrameCount);
     UI::Text("Time::Now: " + Time::Now);
-    UI::Text("viewing ghost: " + ViewingGhost());
+    UI::Text("spectating ghost: " + SpectatingGhost());
     UI::Text("g_clickedRecordSpectate: " + g_clickedRecordSpectate);
     UI::Text("g_desync: " + g_desync);
     UI::Text("g_doSwitchTarget: " + g_doSwitchTarget);
@@ -27,7 +27,7 @@ void RenderWindow() {
     auto App = cast<CTrackMania>(GetApp());
     if (false
         or App.GameScene is null
-        or !ViewingGhost()
+        or !SpectatingGhost()
     ) {
         return;
     }

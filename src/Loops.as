@@ -92,7 +92,7 @@ namespace Loops {
             auto Mode = cast<CSmArenaRulesMode>(App.PlaygroundScript);
             if (false
                 or Mode is null
-                or !ViewingGhost()
+                or !SpectatingGhost()
             ) {
                 g_clickedRecordSpectate = false;
                 g_desync = false;
@@ -135,7 +135,7 @@ namespace Loops {
         while (true) {
             yield();
 
-            if (ViewingGhost()) {
+            if (SpectatingGhost()) {
                 Patches::wheelInteractions.Start();
             } else {
                 Patches::wheelInteractions.Stop();
