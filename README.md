@@ -75,7 +75,7 @@ Ghostie requires [MLHook](https://openplanet.dev/plugin/mlhook). Ghostie also bl
 - ##### CheckBackToMainMenu
   - runs with `Meta::RunContext::BeforeScripts`
   - used to detect when `App.BackToMainMenu()` is called
-  - detects map exit 1 frame after [Events::Intercepts::_CloseInGameMenu](#intercepts_closeingamemenu)
+  - detects map exit 1 frame after [Events::Intercepts::_CloseInGameMenu](#_closeingamemenu)
 
 - ##### HideFade
   - removes the fade in/out effects when ghosts start/end
