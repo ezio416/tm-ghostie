@@ -1,8 +1,5 @@
-[Setting category="General" name="Enabled"]
-bool S_Enabled = true;
-
-[Setting category="General" name="Show window"]
-bool S_Window = false;
+[Setting category="General" name="Show scrubber while spectating ghost"]
+bool S_Scrubber = true;
 
 [Setting category="General" name="Show/hide with game UI"]
 bool S_HideWithGame = true;
@@ -10,11 +7,14 @@ bool S_HideWithGame = true;
 [Setting category="General" name="Show/hide with Openplanet UI"]
 bool S_HideWithOP = false;
 
-[Setting category="General" name="Soften car sounds when paused or scrubbing"]
+[Setting category="General" name="Soften car sounds while paused or scrubbing"]
 bool S_SoftenSoundsPaused = true;
 
 [Setting category="General" name="Softer car volume" min=-100.0f max=0.0f]
 float S_SofterVolume = -20.0f;
+
+[Setting category="General" name="Show debug window"]
+bool S_Debug = false;
 
 
 [Setting hidden]

@@ -1,4 +1,4 @@
-void RenderWindow() {
+void RenderDebug() {
     UI::Text("Time::FrameCount: " + Time::FrameCount);
     UI::Text("Time::Now: " + Time::Now);
     UI::Text("spectating ghost: " + SpectatingGhost());
@@ -38,7 +38,7 @@ void RenderWindow() {
     }
 
     for (uint i = 0; i < Mgr.Ghosts.Length; i++) {
-        UI::Text(Text::Format("0x%x", Dev::ForceCast<uint>(Mgr.Ghosts[i].VisEntUId).Get()));
+        UI::Text(Text::Format("Mgr.Ghosts[" + i + "]: 0x%x", Dev::ForceCast<uint>(Mgr.Ghosts[i].VisEntUId).Get()));
     }
 
     UI::Separator();
@@ -74,4 +74,8 @@ void RenderWindow() {
     }
 
     UI::Text("race time: " + Time::Format(uint(Danger::GetClipPlayerCurrentTime(ClipPlayer) * 1000.0f)));
+}
+
+void RenderScrubber() {
+    ;
 }

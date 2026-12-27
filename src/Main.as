@@ -26,8 +26,15 @@ void OnDisabled() {
 }
 
 void Render() {
+    if (S_Debug) {
+        if (UI::Begin(PLUGIN_TITLE + " (debug)###debug-" + PLUGIN_META.ID, S_Debug)) {
+            RenderDebug();
+        }
+        UI::End();
+    }
+
     if (false
-        or !S_Enabled
+        or !S_Scrubber
         or (true
             and S_HideWithGame
             and !UI::IsGameUIVisible()
@@ -36,19 +43,20 @@ void Render() {
             and S_HideWithOP
             and !UI::IsOverlayShown()
         )
+        or !SpectatingGhost()
     ) {
         return;
     }
 
-    if (UI::Begin(PLUGIN_TITLE + "###main-" + PLUGIN_META.ID, S_Enabled)) {
-        RenderWindow();
+    if (UI::Begin(PLUGIN_TITLE + "###main-" + PLUGIN_META.ID, S_Scrubber)) {
+        RenderScrubber();
     }
     UI::End();
 }
 
 void RenderMenu() {
-    if (UI::MenuItem(PLUGIN_TITLE, "", S_Enabled)) {
-        S_Enabled = !S_Enabled;
+    if (UI::MenuItem(PLUGIN_TITLE, "", S_Scrubber)) {
+        S_Scrubber = !S_Scrubber;
     }
 }
 
