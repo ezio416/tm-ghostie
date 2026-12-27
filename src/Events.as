@@ -425,14 +425,25 @@ namespace Events {
         bool OnGhostsSetStartTime(const int time) {
             const string funcName = "Events::Triggers::OnGhostsSetStartTime";
 
-            // TODO block when not paused, but we did pause or scrub, causing a desync from the game's timer
+            if (true
+                and Playback::pauseAt == -1
+                and g_desync
+                and time != -1
+                and time != g_lastSetStartTime
+            ) {
+                LogWarn("blocking " + time + " (desynced)", funcName);
+
+                g_whenBlockedSetStartTime = Time::Now;
+
+                return false;
+            }
 
             if (true
                 and g_clickedRecordSpectate
                 and time != -1
                 and time != g_lastSetStartTime
             ) {
-                LogWarn("blocking " + time, funcName);
+                LogWarn("blocking " + time + " (switching ghost)", funcName);
 
                 g_whenBlockedSetStartTime = Time::Now;
 
@@ -451,15 +462,15 @@ namespace Events {
 
             g_whenBlockedSetStartTime = Time::Now;
 
-            auto App = cast<CTrackMania>(GetApp());
+            // auto App = cast<CTrackMania>(GetApp());
 
-            if (true
-                and App.CurrentPlayground !is null
-                and App.CurrentPlayground.UIConfigs.Length > 0
-                and App.CurrentPlayground.UIConfigs[0] !is null
-            ) {
-                App.CurrentPlayground.UIConfigs[0].Spectator_SetForcedTarget_Ghost(MwId(2));
-            }
+            // if (true
+            //     and App.CurrentPlayground !is null
+            //     and App.CurrentPlayground.UIConfigs.Length > 0
+            //     and App.CurrentPlayground.UIConfigs[0] !is null
+            // ) {
+            //     App.CurrentPlayground.UIConfigs[0].Spectator_SetForcedTarget_Ghost(MwId(2));
+            // }
 
             return false;
         }

@@ -49,15 +49,15 @@ Ghostie requires [MLHook](https://openplanet.dev/plugin/mlhook). Ghostie also bl
     - `CSmArenaRulesMode.Ghosts_SetStartTime(int StartTime)`
     - we block this call when:
       - the game switches which ghost we're spectating
-      - we desynced from the game's ghost loop by pausing or scrubbing
-      - we called it ourselves
+      - we desynced from the game's ghost loop by pausing or scrubbing and it tries to restart it
+    <!-- - when blocking, also call `App.CurrentPlayground.UIConfigs[0].`[`Spectator_SetForcedTarget_Ghost`](#_spectator_setforcedtarget_ghost)`(MwId(2))` -->
+      <!-- - when the game calls this, it always passes a value of `2`, and I'm not sure of any instances when it wouldn't -->
     - same function I claim Ghostie is a wrapper for
 
   - ##### _Spectator_SetForcedTarget_Ghost
     - [`CGamePlaygroundUIConfig`](https://next.openplanet.dev/Game/CGamePlaygroundUIConfig)`.Spectator_SetForcedTarget_Ghost(MwId GhostInstanceId)`
     - we block this call when:
-      - we just blocked [`Ghosts_SetStartTime`](#_ghosts_setstarttime), and
-      - the player didn't just choose another ghost to spectate in the records panel
+      - we just blocked [`Ghosts_SetStartTime`](#_ghosts_setstarttime) and the player didn't just choose another ghost to spectate in the records panel
 
 - #### Manialink (`MLHook`)
   - ##### TMGame_Record_Spectate

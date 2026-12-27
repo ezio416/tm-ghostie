@@ -95,6 +95,7 @@ namespace Loops {
                 or !ViewingGhost()
             ) {
                 g_clickedRecordSpectate = false;
+                g_desync = false;
                 g_doSwitchTarget = false;
                 g_switchingTarget = false;
                 Playback::Play();

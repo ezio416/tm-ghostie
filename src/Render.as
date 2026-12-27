@@ -3,6 +3,7 @@ void RenderWindow() {
     UI::Text("Time::Now: " + Time::Now);
     UI::Text("viewing ghost: " + ViewingGhost());
     UI::Text("g_clickedRecordSpectate: " + g_clickedRecordSpectate);
+    UI::Text("g_desync: " + g_desync);
     UI::Text("g_doSwitchTarget: " + g_doSwitchTarget);
     UI::Text("g_lastSetStartTime: " + g_lastSetStartTime);
     UI::Text("g_run: " + g_run);

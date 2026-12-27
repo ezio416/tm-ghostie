@@ -8,6 +8,7 @@ namespace Playback {
         if (false
             or Playground is null
             or Playground.Arena is null
+            or Playground.Arena.Rules is null
         ) {
             return;
         }
@@ -16,6 +17,7 @@ namespace Playback {
         LogTrace(Time::Format(pauseAt), "Playback::Pause");
         Patches::noPauseStutter1.Start();
         Patches::noPauseStutter2.Start();
+        g_desync = true;
     }
 
     void Play() {
