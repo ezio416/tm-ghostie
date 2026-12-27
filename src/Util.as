@@ -31,10 +31,10 @@ void InitAsync() {
     Events::Intercepts::Start();
     Events::ML::Start();
 
-    Meta::StartWithRunContext(Meta::RunContext::BeforeScripts, Loops::BeforeScripts);
-    startnew(Loops::KinematicsPatch);
-    startnew(Loops::RemoveFadeOut);
+    Meta::StartWithRunContext(Meta::RunContext::BeforeScripts, Loops::CheckBackToMainMenu);
+    startnew(Loops::HideFade);
     startnew(Loops::SetGhostsStartTime);
+    startnew(Loops::WheelInteractionsPatch);
 }
 
 void LogError(const string&in msg, const string&in funcName = "") {

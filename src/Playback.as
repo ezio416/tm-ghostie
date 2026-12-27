@@ -14,14 +14,14 @@ namespace Playback {
 
         pauseAt = App.Network.PlaygroundClientScriptAPI.GameTime - Danger::GetGhostsStartTime(Playground.Arena.Rules);
         LogTrace(Time::Format(pauseAt), "Playback::Pause");
-        Patches::noFlashCar1.Start();
-        Patches::noFlashCar2.Start();
+        Patches::noPauseStutter1.Start();
+        Patches::noPauseStutter2.Start();
     }
 
     void Play() {
         pauseAt = -1;
-        LogTrace("", "Playback::Play");
-        Patches::noFlashCar1.Stop();
-        Patches::noFlashCar2.Stop();
+        // LogTrace("", "Playback::Play");
+        Patches::noPauseStutter1.Stop();
+        Patches::noPauseStutter2.Stop();
     }
 }

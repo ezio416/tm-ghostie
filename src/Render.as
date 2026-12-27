@@ -14,27 +14,38 @@ void RenderWindow() {
     UI::Text("Events::Hooks::updateGPSClipTime.oldBytes: " + Events::Hooks::updateGPSClipTime.oldBytes);
 
     auto App = cast<CTrackMania>(GetApp());
-    if (App.GameScene !is null) {
-        auto Mgr = Danger::GetGhostClipsManager(App.GameScene);
-        if (Mgr !is null) {
-            for (uint i = 0; i < Mgr.Ghosts.Length; i++) {
-                UI::Text(Text::FormatPointer(Dev::ForceCast<uint>(Mgr.Ghosts[i].VisEntUId).Get()));
-            }
-
-            UI::Separator();
-
-            auto MainClip = Danger::GetMainClip(Mgr);
-            if (MainClip !is null) {
-                UI::Text("main clip: " + Danger::GetClipCurrentTime(MainClip));
-            }
-            auto PBClip = Danger::GetPBClip(Mgr);
-            if (PBClip !is null) {
-                UI::Text("pb clip: " + Danger::GetClipCurrentTime(PBClip));
-            }
-        }
+    if (false
+        or App.GameScene is null
+        or !ViewingGhost()
+    ) {
+        return;
     }
 
-    UI::BeginDisabled(!ViewingGhost());
+    auto Mgr = Danger::GetGhostClipsManager(App.GameScene);
+    if (Mgr is null) {
+        return;
+    }
+
+    for (uint i = 0; i < Mgr.Ghosts.Length; i++) {
+        UI::Text(Text::Format("0x%x", Dev::ForceCast<uint>(Mgr.Ghosts[i].VisEntUId).Get()));
+    }
+
+    UI::Separator();
+
+    auto MainClipPlayer = Danger::GetMainClipPlayer(Mgr);
+    if (MainClipPlayer !is null) {
+        UI::Text("main clip player: " + Danger::GetClipPlayerCurrentTime(MainClipPlayer));
+    }
+    auto PBClipPlayer = Danger::GetPBClipPlayer(Mgr);
+    if (PBClipPlayer !is null) {
+        UI::Text("pb clip player: " + Danger::GetClipPlayerCurrentTime(PBClipPlayer));
+    }
+
+    auto ClipPlayer = MainClipPlayer !is null ? MainClipPlayer : PBClipPlayer;
+    if (ClipPlayer is null) {
+        return;
+    }
+
     if (Playback::pauseAt == -1) {
         if (UI::Button(Icons::Pause + " Pause")) {
             Playback::Pause();
@@ -45,5 +56,5 @@ void RenderWindow() {
         }
     }
 
-    UI::EndDisabled();
+    UI::Text("race time: " + Time::Format(uint(Danger::GetClipPlayerCurrentTime(ClipPlayer) * 1000.0f)));
 }

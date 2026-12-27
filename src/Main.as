@@ -5,7 +5,9 @@ Meta::Plugin@ PLUGIN_META  = Meta::ExecutingPlugin();
 const string  PLUGIN_TITLE = PLUGIN_COLOR + PLUGIN_ICON + "\\$g " + PLUGIN_META.Name;
 
 bool   g_clickedRecordSpectate   = false;
+// bool   g_desync                  = false;  // TODO desync logic
 bool   g_doSwitchTarget          = false;
+float  g_dt;
 int    g_lastSetStartTime        = -1;
 bool   g_run                     = false;
 bool   g_switchingTarget         = false;
@@ -48,4 +50,8 @@ void RenderMenu() {
     if (UI::MenuItem(PLUGIN_TITLE, "", S_Enabled)) {
         S_Enabled = !S_Enabled;
     }
+}
+
+void Update(float dt) {
+    g_dt = dt;
 }

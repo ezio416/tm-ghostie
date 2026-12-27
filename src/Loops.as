@@ -1,17 +1,17 @@
 namespace Loops {
-    bool beforeScripts      = false;
-    bool kinematicsPatch    = false;
-    bool removeFadeOut      = false;
-    bool setGhostsStartTime = false;
+    bool checkBackToMainMenu    = false;
+    bool hideFade               = false;
+    bool setGhostsStartTime     = false;
+    bool wheelInteractionsPatch = false;
 
-    void BeforeScripts() {
-        // const string funcName = "Loops::BeforeScripts";
+    void CheckBackToMainMenu() {
+        // const string funcName = "Loops::CheckBackToMainMenu";
 
-        if (beforeScripts) {
+        if (checkBackToMainMenu) {
             return;
         }
 
-        beforeScripts = true;
+        checkBackToMainMenu = true;
 
         auto App = cast<CTrackMania>(GetApp());
 
@@ -28,34 +28,14 @@ namespace Loops {
         }
     }
 
-    void KinematicsPatch() {
-        // const string funcName = "Loops::KinematicsPatch";
+    void HideFade() {
+        // const string funcName = "Loops::HideFade";
 
-        if (kinematicsPatch) {
+        if (hideFade) {
             return;
         }
 
-        kinematicsPatch = true;
-
-        while (true) {
-            yield();
-
-            if (ViewingGhost()) {
-                Patches::kinematics.Start();
-            } else {
-                Patches::kinematics.Stop();
-            }
-        }
-    }
-
-    void RemoveFadeOut() {
-        // const string funcName = "Loops::RemoveFadeOut";
-
-        if (removeFadeOut) {
-            return;
-        }
-
-        removeFadeOut = true;
+        hideFade = true;
 
         auto App = cast<CTrackMania>(GetApp());
         auto Network = cast<CTrackManiaNetwork>(App.Network);
@@ -109,18 +89,19 @@ namespace Loops {
         while (true) {
             yield();
 
-            if (Playback::pauseAt == -1) {
-                continue;
-            }
-
             auto Mode = cast<CSmArenaRulesMode>(App.PlaygroundScript);
             if (false
                 or Mode is null
                 or !ViewingGhost()
             ) {
+                g_clickedRecordSpectate = false;
                 g_doSwitchTarget = false;
                 g_switchingTarget = false;
                 Playback::Play();
+                continue;
+            }
+
+            if (Playback::pauseAt == -1) {
                 continue;
             }
 
@@ -130,13 +111,33 @@ namespace Loops {
             if (g_doSwitchTarget) {
                 g_doSwitchTarget = false;
                 g_switchingTarget = true;
-                Patches::noFlashCar1.Stop();
-                Patches::noFlashCar2.Stop();
+                Patches::noPauseStutter1.Stop();
+                Patches::noPauseStutter2.Stop();
 
             } else if (g_switchingTarget) {
                 g_switchingTarget = false;
-                Patches::noFlashCar1.Start();
-                Patches::noFlashCar2.Start();
+                Patches::noPauseStutter1.Start();
+                Patches::noPauseStutter2.Start();
+            }
+        }
+    }
+
+    void WheelInteractionsPatch() {
+        // const string funcName = "Loops::WheelInteractionsPatch";
+
+        if (wheelInteractionsPatch) {
+            return;
+        }
+
+        wheelInteractionsPatch = true;
+
+        while (true) {
+            yield();
+
+            if (ViewingGhost()) {
+                Patches::wheelInteractions.Start();
+            } else {
+                Patches::wheelInteractions.Stop();
             }
         }
     }
