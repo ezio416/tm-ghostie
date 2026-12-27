@@ -10,8 +10,10 @@ bool S_HideWithGame = true;
 [Setting category="General" name="Show/hide with Openplanet UI"]
 bool S_HideWithOP = false;
 
-[Setting category="General" hidden]
+
+[Setting hidden]
 string S_OverrideVersion;
+
 
 // [SettingsTab name="Safety" icon="ExclamationTriangle" order=0]
 // void SettingsTab_Safety() {

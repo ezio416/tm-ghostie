@@ -290,7 +290,7 @@ namespace Events {
                     active = false;
                     LogTrace(cls + "::" + proc, funcName);
                 } catch {
-                    LogError(getExceptionInfo());
+                    LogError(cls + "::" + proc + ": " + getExceptionInfo(), funcName);
                 }
             }
         }
