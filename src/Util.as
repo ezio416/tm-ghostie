@@ -20,6 +20,7 @@ void InitAsync() {
         or !Safety::ShouldRun()
         or !Permissions::PlayRecords()
         or !Permissions::ViewRecords()
+        or !Sounds::Init()
     ) {
         g_run = false;
         return;

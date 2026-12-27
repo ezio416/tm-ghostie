@@ -13,6 +13,16 @@ void RenderWindow() {
     UI::Text("Events::Hooks::updateGPSClipTime.ptr: " + Text::FormatPointer(Events::Hooks::updateGPSClipTime.ptr));
     UI::Text("Events::Hooks::updateGPSClipTime.cavePtr: " + Text::FormatPointer(Events::Hooks::updateGPSClipTime.cavePtr));
     UI::Text("Events::Hooks::updateGPSClipTime.oldBytes: " + Events::Hooks::updateGPSClipTime.oldBytes);
+    UI::Text("Sounds::sounds: " + Sounds::sounds.Length);
+
+    if (UI::Button("mute sounds")) {
+        Sounds::MuteAll();
+    }
+
+    UI::SameLine();
+    if (UI::Button("restore sounds")) {
+        Sounds::RestoreAll();
+    }
 
     auto App = cast<CTrackMania>(GetApp());
     if (false
@@ -50,10 +60,16 @@ void RenderWindow() {
     if (Playback::pauseAt == -1) {
         if (UI::Button(Icons::Pause + " Pause")) {
             Playback::Pause();
+            if (S_SoftenSoundsPaused) {
+                Sounds::SetVolumes(S_SofterVolume);
+            }
         }
     } else {
         if (UI::Button(Icons::Play + " Play")) {
             Playback::Play();
+            if (S_SoftenSoundsPaused) {
+                Sounds::RestoreAll();
+            }
         }
     }
 
