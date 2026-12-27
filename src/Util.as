@@ -4,6 +4,8 @@ void Cleanup() {
     Events::ML::Stop();
 
     Patches::Stop();
+
+    Sounds::RestoreAll();
 }
 
 void InitAsync() {
