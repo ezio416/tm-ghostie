@@ -12,8 +12,11 @@ namespace Danger {
     const uint16 O_APP_BACK_TO_MAIN_MENU_REQUESTED = GetMemberOffset("CGameCtnApp", "Editor") - 0x24;
     const uint16 O_ARENA_RULES_GHOSTS_START        = GetMemberOffset("CSmArenaRules", "RulesStateEndTime") + 0x4;
     const uint16 O_CLIP_PLAYER_CURRENT_TIME        = GetMemberOffset("CGameCtnMediaClipPlayer", "EdMediaTracks") + 0x2d0;
+    const uint16 O_CLIP_PLAYER_GHOST_VISENTUID     = GetMemberOffset("NGameGhostClips_SClipPlayerGhost", "VisEntUId");
+    const uint16 O_CLIP_PLAYER_START_TIME          = GetMemberOffset("CGameCtnMediaClipPlayer", "EdMediaTracks") + 0x2b0;
+    const uint16 O_CLIPS_MGR_GHOST_INSTANCE_IDS    = GetMemberOffset("NGameGhostClips_SMgr", "Ghosts") + 0x10;
     const uint16 O_CLIPS_MGR_MAIN_CLIP_PLAYER      = 0x30;
-    const uint16 O_CLIPS_MGR_PB_CLIP_PLAYER        = 0x50;
+    const uint16 O_CLIPS_MGR_PB_CLIP_PLAYER        = O_CLIPS_MGR_MAIN_CLIP_PLAYER + 0x20;
     const uint16 O_SCENE_MANAGER_COUNT             = 0x8;
     const uint16 O_SCENE_MANAGERS                  = 0x10;
 
@@ -43,8 +46,10 @@ namespace Danger {
             return null;
         }
 
-        auto nod = Dev::GetOffsetNod(Scene, O_SCENE_MANAGERS + 0x8 * I_SCENE_GHOST_CLIPS_MGR);
-        if (nod is null) {
+        auto Nod = Dev::GetOffsetNod(Scene, O_SCENE_MANAGERS + 0x8 * I_SCENE_GHOST_CLIPS_MGR);
+        if (Nod is null) {
+            return null;
+        }
             return null;
         }
 
@@ -64,12 +69,12 @@ namespace Danger {
             return null;
         }
 
-        auto nod = Dev::GetOffsetNod(Mgr, O_CLIPS_MGR_MAIN_CLIP_PLAYER);
-        if (nod is null) {
+        auto Nod = Dev::GetOffsetNod(Mgr, O_CLIPS_MGR_MAIN_CLIP_PLAYER);
+        if (Nod is null) {
             return null;
         }
 
-        return cast<CGameCtnMediaClipPlayer>(nod);
+        return cast<CGameCtnMediaClipPlayer>(Nod);
     }
 
     uint16 GetMemberOffset(const string&in className, const string&in memberName) {
@@ -81,12 +86,12 @@ namespace Danger {
             return null;
         }
 
-        auto nod = Dev::GetOffsetNod(Mgr, O_CLIPS_MGR_PB_CLIP_PLAYER);
-        if (nod is null) {
+        auto Nod = Dev::GetOffsetNod(Mgr, O_CLIPS_MGR_PB_CLIP_PLAYER);
+        if (Nod is null) {
             return null;
         }
 
-        return cast<CGameCtnMediaClipPlayer>(nod);
+        return cast<CGameCtnMediaClipPlayer>(Nod);
     }
 
     uint64 GetPointer(CMwNod@ Nod) {
@@ -140,7 +145,7 @@ namespace Patches {
         }
 
         string Read() const {
-            return ptr == NULL ? "" : Dev::Read(ptr + offset, byteCount);
+            return ptr == NULL ? "" : Dev::Read(ptr + offset, byteCount).ToLower();
         }
 
         void Start() {

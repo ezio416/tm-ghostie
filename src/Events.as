@@ -128,7 +128,7 @@ namespace Events {
             }
 
             string Read() const {
-                return ptr == NULL ? "" : Dev::Read(ptr + offset, byteCount);
+                return ptr == NULL ? "" : Dev::Read(ptr + offset, byteCount).ToLower();
             }
 
             /*
@@ -423,13 +423,16 @@ namespace Events {
         }
 
         bool OnGhostsSetStartTime(const int time) {
+            if (time == g_lastSetStartTime) {
+                return true;
+            }
+
             const string funcName = "Events::Triggers::OnGhostsSetStartTime";
 
             if (true
                 and Playback::pauseAt == -1
                 and g_desync
                 and time != -1
-                and time != g_lastSetStartTime
             ) {
                 LogWarn("blocking " + time + " (desynced)", funcName);
 
@@ -441,7 +444,6 @@ namespace Events {
             if (true
                 and g_clickedRecordSpectate
                 and time != -1
-                and time != g_lastSetStartTime
             ) {
                 LogWarn("blocking " + time + " (switching ghost)", funcName);
 
@@ -453,7 +455,6 @@ namespace Events {
             if (false
                 or Playback::pauseAt == -1
                 or time == -1
-                or time == g_lastSetStartTime
             ) {
                 return true;
             }
@@ -469,7 +470,7 @@ namespace Events {
             //     and App.CurrentPlayground.UIConfigs.Length > 0
             //     and App.CurrentPlayground.UIConfigs[0] !is null
             // ) {
-            //     App.CurrentPlayground.UIConfigs[0].Spectator_SetForcedTarget_Ghost(MwId(2));
+            //     App.CurrentPlayground.UIConfigs[0].Spectator_SetForcedTarget_Ghost(MwId(2));  // this is wrong anyway
             // }
 
             return false;

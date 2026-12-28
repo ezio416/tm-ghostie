@@ -8,6 +8,10 @@ void Cleanup() {
     Sounds::RestoreAll();
 }
 
+string FormatHexUint(const uint u) {
+    return Text::Format("0x%x", u);
+}
+
 void InitAsync() {
     // const string funcName = "InitAsync";
 

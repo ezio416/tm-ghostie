@@ -9,6 +9,7 @@ namespace Playback {
             or Playground is null
             or Playground.Arena is null
             or Playground.Arena.Rules is null
+            or App.GameScene is null
         ) {
             return;
         }

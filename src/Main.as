@@ -1,8 +1,17 @@
+const uint    MAX_UINT     = 0xffffffff;
 const uint64  NULL         = 0x0;
 const string  PLUGIN_COLOR = "\\$fff";
 const string  PLUGIN_ICON  = Icons::SnapchatGhost;
 Meta::Plugin@ PLUGIN_META  = Meta::ExecutingPlugin();
 const string  PLUGIN_TITLE = PLUGIN_COLOR + PLUGIN_ICON + "\\$g " + PLUGIN_META.Name;
+
+const int DEFAULT_SCRUBBER_WINDOW_FLAGS = 0
+    | UI::WindowFlags::AlwaysAutoResize
+    | UI::WindowFlags::NoFocusOnAppearing
+    | UI::WindowFlags::NoNavFocus
+    | UI::WindowFlags::NoNavInputs
+    | UI::WindowFlags::NoTitleBar
+;
 
 bool   g_clickedRecordSpectate   = false;
 bool   g_desync                  = false;
@@ -48,7 +57,12 @@ void Render() {
         return;
     }
 
-    if (UI::Begin(PLUGIN_TITLE + "###main-" + PLUGIN_META.ID, S_Scrubber)) {
+    int flags = UI::GetDefaultWindowFlags() | DEFAULT_SCRUBBER_WINDOW_FLAGS;
+    if (!UI::IsOverlayShown()) {
+        flags |= UI::WindowFlags::NoMove;
+    }
+
+    if (UI::Begin(PLUGIN_TITLE + "###main-" + PLUGIN_META.ID, S_Scrubber, flags)) {
         RenderScrubber();
     }
     UI::End();

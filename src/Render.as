@@ -25,10 +25,7 @@ void RenderDebug() {
     }
 
     auto App = cast<CTrackMania>(GetApp());
-    if (false
-        or App.GameScene is null
-        or !SpectatingGhost()
-    ) {
+    if (App.GameScene is null) {
         return;
     }
 
@@ -45,11 +42,11 @@ void RenderDebug() {
 
     auto MainClipPlayer = Danger::GetMainClipPlayer(Mgr);
     if (MainClipPlayer !is null) {
-        UI::Text("main clip player: " + Danger::GetClipPlayerCurrentTime(MainClipPlayer));
+        UI::Text("main clip player: " + Time::Format(uint(Danger::GetClipPlayerCurrentTime(MainClipPlayer) * 1000.0f)));
     }
     auto PBClipPlayer = Danger::GetPBClipPlayer(Mgr);
     if (PBClipPlayer !is null) {
-        UI::Text("pb clip player: " + Danger::GetClipPlayerCurrentTime(PBClipPlayer));
+        UI::Text("pb clip player: " + Time::Format(uint(Danger::GetClipPlayerCurrentTime(PBClipPlayer) * 1000.0f)));
     }
 
     auto ClipPlayer = MainClipPlayer !is null ? MainClipPlayer : PBClipPlayer;
