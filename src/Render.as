@@ -95,6 +95,15 @@ void RenderDebug() {
         return;
     }
 
+    auto Ghost = Danger::GetGhostFromInstanceId(Mgr, g_lastRequestedSpecId);
+    if (true
+        and Ghost !is null
+        and Ghost.GhostModel !is null
+    ) {
+        UI::Text("spectating: " + Ghost.GhostModel.GhostNickname);
+    } else {
+        UI::Text("\\$ff0ghost null");
+    }
 
     if (Playback::pauseAt == -1) {
         if (UI::Button(Icons::Pause + " Pause")) {
@@ -111,6 +120,10 @@ void RenderDebug() {
                 Sounds::RestoreAll();
             }
         }
+    }
+
+    if (UI::Button(Icons::Refresh + " Restart")) {
+        Playback::Restart();
     }
 }
 

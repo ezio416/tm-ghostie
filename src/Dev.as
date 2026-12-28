@@ -48,6 +48,14 @@ namespace Danger {
         return Dev::GetOffsetUint32(Ghost, O_CLIP_PLAYER_GHOST_VISENTUID);
     }
 
+    float GetClipPlayerStartTime(CGameCtnMediaClipPlayer@ ClipPlayer) {
+        if (!Safety::ShouldRun()) {
+            return 0.0f;
+        }
+
+        return Dev::GetOffsetFloat(ClipPlayer, O_CLIP_PLAYER_START_TIME);
+    }
+
     NGameGhostClips_SMgr@ GetGhostClipsManager(ISceneVis@ Scene) {
         if (!Safety::ShouldRun()) {
             return null;
@@ -62,10 +70,56 @@ namespace Danger {
         if (Nod is null) {
             return null;
         }
+
+        return Dev::ForceCast<NGameGhostClips_SMgr@>(Nod).Get();
+    }
+
+    NGameGhostClips_SClipPlayerGhost@ GetGhostFromInstanceId(NGameGhostClips_SMgr@ Mgr, const uint instanceId) {
+        if (false
+            or !Safety::ShouldRun()
+            or int(instanceId) < 0
+        ) {
             return null;
         }
 
-        return Dev::ForceCast<NGameGhostClips_SMgr@>(nod).Get();
+        /*
+        these offsets of 0xc and 0x10 are weird for a buffer:
+        - there's a value (0xffffffff) at 0x8 where the length would normally be
+        - what looks like this?
+            struct buffer<T> {
+                T *pItems;
+                int _;  // 0xffffffff
+                int length;
+                int capacity;
+            }
+        also, the game seems to reference items within the capacity but outside the length?
+        if I add ghosts, the length goes up until it surpasses the capacity, then the capacity increases in steps,
+        and the capacity never decreases, so it acts like a normal buffer in that sense
+        */
+        const uint length = Dev::GetOffsetUint32(Mgr, O_CLIPS_MGR_GHOST_INSTANCE_IDS + 0xc);
+        const uint capacity = Dev::GetOffsetUint32(Mgr, O_CLIPS_MGR_GHOST_INSTANCE_IDS + 0x10);
+
+        if (false
+            or length == 0
+            or capacity == 0
+            or length > capacity
+            // or instanceId >= length  // this would make more sense, but this buffer is weird
+            or instanceId >= capacity
+        ) {
+            return null;
+        }
+
+        auto Buf = Dev::GetOffsetNod(Mgr, O_CLIPS_MGR_GHOST_INSTANCE_IDS);
+        if (Buf is null) {
+            return null;
+        }
+
+        const uint ghostIndex = Dev::GetOffsetUint32(Buf, instanceId * 0x4);  // buffer of uint32s, so 4 bytes each
+        if (ghostIndex >= Mgr.Ghosts.Length) {
+            return null;
+        }
+
+        return Mgr.Ghosts[ghostIndex];
     }
 
     uint GetGhostsStartTime(CSmArenaRules@ Rules) {
@@ -116,6 +170,14 @@ namespace Danger {
         }
 
         Dev::SetOffset(ClipPlayer, O_CLIP_PLAYER_CURRENT_TIME, time);
+    }
+
+    void SetClipPlayerStartTime(CGameCtnMediaClipPlayer@ ClipPlayer, const float time) {
+        if (!Safety::ShouldRun()) {
+            return;
+        }
+
+        Dev::SetOffset(ClipPlayer, O_CLIP_PLAYER_START_TIME, time);
     }
 }
 
