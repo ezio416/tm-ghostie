@@ -36,6 +36,18 @@ namespace Danger {
         return Dev::GetOffsetFloat(ClipPlayer, O_CLIP_PLAYER_CURRENT_TIME);
     }
 
+    /*
+    this function may seem stupid because VisEntUId is exposed on NGameGhostClips_SClipPlayerGhost, however its type is
+    a TSceneUId which we can't do much with. I tried force casting to a uint32, but it gave me a garbage value.
+    */
+    uint GetClipPlayerGhostVisEntUId(NGameGhostClips_SClipPlayerGhost@ Ghost) {
+        if (!Safety::ShouldRun()) {
+            return 0xff00000;  // default
+        }
+
+        return Dev::GetOffsetUint32(Ghost, O_CLIP_PLAYER_GHOST_VISENTUID);
+    }
+
     NGameGhostClips_SMgr@ GetGhostClipsManager(ISceneVis@ Scene) {
         if (!Safety::ShouldRun()) {
             return null;

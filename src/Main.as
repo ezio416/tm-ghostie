@@ -17,6 +17,7 @@ bool   g_clickedRecordSpectate   = false;
 bool   g_desync                  = false;
 bool   g_doSwitchTarget          = false;
 float  g_dt;
+uint   g_lastRequestedSpecId     = MAX_UINT;
 int    g_lastSetStartTime        = -1;
 bool   g_run                     = false;
 bool   g_switchingTarget         = false;

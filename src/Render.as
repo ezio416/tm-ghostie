@@ -5,6 +5,7 @@ void RenderDebug() {
     UI::Text("g_clickedRecordSpectate: " + g_clickedRecordSpectate);
     UI::Text("g_desync: " + g_desync);
     UI::Text("g_doSwitchTarget: " + g_doSwitchTarget);
+    UI::Text("g_lastRequestedSpecId: " + FormatHexUint(g_lastRequestedSpecId));
     UI::Text("g_lastSetStartTime: " + g_lastSetStartTime);
     UI::Text("g_run: " + g_run);
     UI::Text("g_switchingTarget: " + g_switchingTarget);
@@ -35,7 +36,43 @@ void RenderDebug() {
     }
 
     for (uint i = 0; i < Mgr.Ghosts.Length; i++) {
-        UI::Text(Text::Format("Mgr.Ghosts[" + i + "]: 0x%x", Dev::ForceCast<uint>(Mgr.Ghosts[i].VisEntUId).Get()));
+        if (UI::TreeNode("Mgr.Ghosts[" + i + "] at " + Text::FormatPointer(Dev::ForceCast<uint64>(Mgr.Ghosts[i]).Get()) + "###debug-tree-mgr-ghosts-" + i, UI::TreeNodeFlags::Framed)) {
+            UI::Text("VisEntUId: " + FormatHexUint(Danger::GetClipPlayerGhostVisEntUId(Mgr.Ghosts[i])));
+            if (Mgr.Ghosts[i].GhostModel !is null) {
+                auto tmp = Mgr.Ghosts[i].GhostModel;
+                // UI::Text("CGameCtnGhost.Duration: " + tostring(tmp.Duration));
+                // UI::Text("CGameCtnGhost.Size: " + tostring(tmp.Size));
+                // UI::Text("CGameCtnGhost.ModelIdentName: " + tmp.ModelIdentName.GetName());
+                // UI::Text("CGameCtnGhost.ModelIdentAuthor: " + tmp.ModelIdentAuthor.GetName());
+                // UI::Text("CGameCtnGhost.ModelIdentCollection: " + tostring(tmp.ModelIdentCollection));
+                // UI::Text("CGameCtnGhost.ModelIdentCollection_Text: " + tostring(tmp.ModelIdentCollection_Text));
+                UI::Text("CGameCtnGhost.GhostLogin: " + tostring(tmp.GhostLogin));
+                // UI::Text("CGameCtnGhost.GhostTrigram: " + tostring(tmp.GhostTrigram));
+                // UI::Text("CGameCtnGhost.GhostCountryPath: " + tostring(tmp.GhostCountryPath));
+                UI::Text("CGameCtnGhost.GhostNickname: \\$0f0" + tostring(tmp.GhostNickname));
+                // UI::Text("CGameCtnGhost.m_GhostNameLogoType: " + tostring(tmp.m_GhostNameLogoType));
+                // UI::Text("CGameCtnGhost.GhostAvatarName: " + tostring(tmp.GhostAvatarName));
+                // UI::Text("CGameCtnGhost.RecordingContext: " + tostring(tmp.RecordingContext));
+                // UI::Text("CGameCtnGhost.LightTrailColor: " + tostring(tmp.LightTrailColor));
+                UI::Text("CGameCtnGhost.RaceTime: " + tostring(tmp.RaceTime));
+                // UI::Text("CGameCtnGhost.NbRespawns: " + tostring(tmp.NbRespawns));
+                // UI::Text("CGameCtnGhost.StuntsScore: " + tostring(tmp.StuntsScore));
+                // UI::Text("CGameCtnGhost.Validate_ChallengeUid: " + tostring(tmp.Validate_ChallengeUid.GetName()));
+                // UI::Text("CGameCtnGhost.Validate_ScopeType: " + tostring(tmp.Validate_ScopeType));
+                // UI::Text("CGameCtnGhost.Validate_ScopeId: " + tostring(tmp.Validate_ScopeId));
+                // UI::Text("CGameCtnGhost.Validate_GameMode: " + tostring(tmp.Validate_GameMode));
+                // UI::Text("CGameCtnGhost.Validate_GameModeCustomData: " + tostring(tmp.Validate_GameModeCustomData));
+                UI::Text("CGameCtnGhost.Validate_ExeVersion: " + tostring(tmp.Validate_ExeVersion));
+                // UI::Text("CGameCtnGhost.Validate_ExeChecksum: " + tostring(tmp.Validate_ExeChecksum));
+                // UI::Text("CGameCtnGhost.Validate_TitleId: " + tostring(tmp.Validate_TitleId));
+                UI::Text("CGameCtnGhost.Validate_ExtraTool_Info: " + tostring(tmp.Validate_ExtraTool_Info));
+                // UI::Text("CGameCtnGhost.Validate_OsKind: " + tostring(tmp.Validate_OsKind));
+                // UI::Text("CGameCtnGhost.Validate_CpuKind: " + tostring(tmp.Validate_CpuKind));
+                // UI::Text("CGameCtnGhost.IdName: " + tostring(tmp.IdName));
+                // UI::Text("CGameCtnGhost.Id: " + tostring(tmp.Id.Value));
+            }
+            UI::TreePop();
+        }
     }
 
     UI::Separator();
@@ -54,6 +91,30 @@ void RenderDebug() {
         return;
     }
 
+    if (!SpectatingGhost()) {
+        return;
+    }
+
+
+    if (Playback::pauseAt == -1) {
+        if (UI::Button(Icons::Pause + " Pause")) {
+            Playback::Pause();
+            if (S_SoftenSoundsPaused) {
+                Sounds::SetVolumes(S_SofterVolume);
+            }
+        }
+
+    } else {
+        if (UI::Button(Icons::Play + " Play")) {
+            Playback::Play();
+            if (S_SoftenSoundsPaused) {
+                Sounds::RestoreAll();
+            }
+        }
+    }
+}
+
+void RenderScrubber() {
     if (Playback::pauseAt == -1) {
         if (UI::Button(Icons::Pause + " Pause")) {
             Playback::Pause();
@@ -69,10 +130,4 @@ void RenderDebug() {
             }
         }
     }
-
-    UI::Text("race time: " + Time::Format(uint(Danger::GetClipPlayerCurrentTime(ClipPlayer) * 1000.0f)));
-}
-
-void RenderScrubber() {
-    ;
 }

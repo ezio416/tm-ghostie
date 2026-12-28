@@ -334,7 +334,8 @@ namespace Events {
             return Triggers::OnGhostsSetStartTime(stack.CurrentInt(0));
         }
 
-        bool _Spectator_SetForcedTarget_Ghost(CMwStack&in, CMwNod@) {
+        bool _Spectator_SetForcedTarget_Ghost(CMwStack&in stack, CMwNod@) {
+            g_lastRequestedSpecId = stack.CurrentId(0).Value;
             return Triggers::OnSpectatorSetForcedTargetGhost();
         }
     }
@@ -470,7 +471,7 @@ namespace Events {
             //     and App.CurrentPlayground.UIConfigs.Length > 0
             //     and App.CurrentPlayground.UIConfigs[0] !is null
             // ) {
-            //     App.CurrentPlayground.UIConfigs[0].Spectator_SetForcedTarget_Ghost(MwId(2));  // this is wrong anyway
+            //     App.CurrentPlayground.UIConfigs[0].Spectator_SetForcedTarget_Ghost(MwId(g_lastRequestedSpecId));
             // }
 
             return false;

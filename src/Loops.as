@@ -97,6 +97,7 @@ namespace Loops {
                 g_clickedRecordSpectate = false;
                 g_desync = false;
                 g_doSwitchTarget = false;
+                g_lastRequestedSpecId = MAX_UINT;
                 g_switchingTarget = false;
                 Playback::Play();
                 continue;
