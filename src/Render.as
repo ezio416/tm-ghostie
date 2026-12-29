@@ -159,9 +159,13 @@ void RenderScrubber() {
     }
 
     if (g_lastRequestedSpecId == MAX_UINT) {
-        try {
+        if (true
+            and App.CurrentPlayground !is null
+            and App.CurrentPlayground.UIConfigs.Length > 0
+            and App.CurrentPlayground.UIConfigs[0] !is null
+        ) {
             g_lastRequestedSpecId = Danger::GetSpectatingGhostInstanceId(App.CurrentPlayground.UIConfigs[0]);
-        } catch {
+        } else {
             return;
         }
     }

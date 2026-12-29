@@ -501,18 +501,22 @@ namespace Events {
             const string funcName = "Events::Triggers::OnSpectatorSetForcedTargetGhost";
             // LogTrace("", funcName);
 
-            try {
-                const string login = Danger::GetGhostFromInstanceId(
-                    Danger::GetGhostClipsManager(GetApp().GameScene),
-                    g_lastRequestedSpecId
-                ).GhostModel.GhostLogin;
-
-                if (g_lastSpectatedLogin != login) {
-                    g_lastSpectatedLogin = login;
-                    LogTrace("now spectating: " + login, funcName);
-                }
-            } catch {
+            NGameGhostClips_SMgr@ Mgr = Danger::GetGhostClipsManager(GetApp().GameScene);
+            if (Mgr is null) {
                 g_lastSpectatedLogin = "";
+            } else {
+                NGameGhostClips_SClipPlayerGhost@ Ghost = Danger::GetGhostFromInstanceId(Mgr, g_lastRequestedSpecId);
+                if (true
+                    and Ghost !is null
+                    and Ghost.GhostModel !is null
+                ) {
+                    const string login = Ghost.GhostModel.GhostLogin;
+
+                    if (g_lastSpectatedLogin != login) {
+                        g_lastSpectatedLogin = login;
+                        LogTrace("now spectating: " + login, funcName);
+                    }
+                }
             }
 
             if (true
