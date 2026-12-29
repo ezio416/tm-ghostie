@@ -3,7 +3,7 @@ namespace Loops {
     bool hideFade               = false;
     bool loopDesyncedGhosts     = false;
     bool setGhostsStartTime     = false;
-    bool setPhysicsTime    = false;
+    bool setPhysicsTime         = false;
     bool wheelInteractionsPatch = false;
 
     void CheckBackToMainMenu() {
