@@ -147,9 +147,9 @@ namespace Loops {
         while (true) {
             yield();
 
-            auto Mode = cast<CSmArenaRulesMode>(App.PlaygroundScript);
+            auto Script = cast<CSmArenaRulesMode>(App.PlaygroundScript);
             if (false
-                or Mode is null
+                or Script is null
                 or !SpectatingGhost()
             ) {  // TODO there should be less here
                 g_clickedRecordSpectate = false;
