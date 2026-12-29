@@ -157,6 +157,7 @@ namespace Loops {
                 g_switchingTarget = false;
                 Playback::Play();
                 Playback::mode = Playback::Mode::Normal;
+                Playback::scrubAt = -1;
                 Playback::speed = 1.0f;
                 continue;
             }

@@ -43,6 +43,7 @@ namespace Playback {
         }
 
         mode = speed == 1.0f ? Mode::Normal : Mode::CustomSpeed;
+        Playback::scrubAt = -1;
         Patches::noPauseStutter1.Stop();
         Patches::noPauseStutter2.Stop();
     }

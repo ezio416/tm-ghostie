@@ -220,7 +220,34 @@ void RenderScrubber() {
     );
 
     if (UI::IsItemClicked()) {
-        startnew(WatchMouseDownAsync);
+        startnew(ScrubAsync, 0);
+
+    } else if (UI::IsItemHovered()) {
+        // this logic with scrolling kinda sucks, but thankfully I think it can be made simpler
+
+        const float wheel = UI::GetMouseWheelDelta();
+        if (wheel != 0.0f) {
+            int64 scroll = 1;
+            if (!UI::IsKeyDown(UI::Key::LeftAlt)   and !UI::IsKeyDown(UI::Key::RightAlt))   { scroll *= 10; }
+            if (!UI::IsKeyDown(UI::Key::LeftCtrl)  and !UI::IsKeyDown(UI::Key::RightCtrl))  { scroll *= 10; }
+            if (!UI::IsKeyDown(UI::Key::LeftShift) and !UI::IsKeyDown(UI::Key::RightShift)) { scroll *= 10; }
+
+            if (wheel > 0.0f) {
+                Playback::scrubAt = Math::Min(currTimeMs + scroll, totalTimeMs - Playback::MIN_PROGRESS);
+            } else {
+                Playback::scrubAt = Math::Max(int(currTimeMs) - scroll, Playback::MIN_PROGRESS);
+                scroll *= -1;
+            }
+
+            if (Playback::mode == Playback::Mode::Pause) {
+                if (Playback::pauseAt != Playback::scrubAt) {
+                    Playback::pauseAt = Playback::scrubAt;
+                    startnew(ScrubAsync, scroll);
+                }
+            } else {
+                startnew(ScrubAsync, scroll);
+            }
+        }
     }
 
     if (new != currTimeMs) {
@@ -235,15 +262,24 @@ void RenderScrubber() {
     }
 }
 
-void WatchMouseDownAsync() {
-    const string funcName = "WatchMouseDownAsync";
+void ScrubAsync(int64 scroll) {
+    const string funcName = "ScrubAsync";
 
-    LogInfo("scrubbing", funcName);
+    if (scroll != 0) {
+        LogInfo(
+            "scrolled " + (scroll > 0 ? "+" : "") + scroll + " ms to " + Time::Format(Playback::scrubAt),
+            funcName
+        );
+    } else {
+        LogInfo("started scrubbing at " + Time::Format(Playback::scrubAt), funcName);
+    }
 
-    Patches::noPauseStutter1.Start();
-    Patches::noPauseStutter2.Start();
+    if (Playback::pauseAt != -1) {
+        Patches::noPauseStutter1.Start();
+        Patches::noPauseStutter2.Start();
+    }
 
-    bool spec;
+    bool spec = false;
 
     while (true
         and UI::IsMouseDown()
@@ -254,6 +290,15 @@ void WatchMouseDownAsync() {
     }
 
     if (!spec) {
+        if (Playback::pauseAt == -1) {
+            Patches::noPauseStutter1.Stop();
+            Patches::noPauseStutter2.Stop();
+        }
+
+        if (scroll != 0) {
+            Playback::scrubAt = -1;
+        }
+
         return;
     }
 

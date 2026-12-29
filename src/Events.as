@@ -428,7 +428,7 @@ namespace Events {
                 and g_desync
                 and time != -1
             ) {
-                LogInfo("blocking " + time + " (desynced)", funcName);
+                LogDebug("blocking " + time + " (desynced)", funcName);
                 g_whenBlockedSetStartTime = Time::Now;
                 return false;
             }
@@ -437,7 +437,7 @@ namespace Events {
                 and g_clickedRecordSpectate
                 and time != -1
             ) {
-                LogInfo("blocking " + time + " (switching ghost)", funcName);
+                LogDebug("blocking " + time + " (switching ghost)", funcName);
                 g_whenBlockedSetStartTime = Time::Now;
                 return false;
             }
@@ -446,7 +446,7 @@ namespace Events {
                 and Playback::pauseAt != -1
                 and time != -1
             ) {
-                LogInfo("blocking " + time, funcName);
+                LogDebug("blocking " + time, funcName);
                 g_whenBlockedSetStartTime = Time::Now;
                 return false;
             }
