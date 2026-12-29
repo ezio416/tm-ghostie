@@ -36,6 +36,11 @@ void OnDisabled() {
     OnDestroyed();
 }
 
+void OnEnabled() {
+    // this is the cleanest way to make sure everything is in a valid state
+    Meta::ReloadPlugin(PLUGIN_META);
+}
+
 void OnSettingsChanged() {
     if (S_SoftenSoundsPaused) {
         if (false
