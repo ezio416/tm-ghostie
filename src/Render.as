@@ -4,6 +4,7 @@ void RenderDebug() {
     UI::Text("spectating ghost: " + SpectatingGhost());
     UI::Text("g_clickedRecordSpectate: " + g_clickedRecordSpectate);
     UI::Text("g_desync: " + g_desync);
+    UI::Text("g_dt: " + g_dt);
     UI::Text("g_doSwitchTarget: " + g_doSwitchTarget);
     UI::Text("g_lastRequestedSpecId: " + FormatHexUint(g_lastRequestedSpecId));
     UI::Text("g_lastSetStartTime: " + g_lastSetStartTime);
@@ -260,6 +261,8 @@ void RenderScrubber() {
             Playback::newPauseAt = new;
         }
     }
+
+    Playback::speed = UI::SliderFloat("speed", Playback::speed, -2.0f, 2.0f);
 }
 
 void ScrubAsync(int64 scroll) {

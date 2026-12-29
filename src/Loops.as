@@ -127,6 +127,8 @@ namespace Loops {
                 LogDebug("end of playback, restarting", funcName);
                 Playback::Restart();
             }
+
+            // TODO account for negative playback speed
         }
     }
 
@@ -170,7 +172,41 @@ namespace Loops {
                 Playback::SetProgress(Playback::scrubAt);
             } else if (Playback::pauseAt != -1) {
                 Playback::SetProgress(Playback::pauseAt);
+            } else if (Playback::speed != 1.0f) {
+                Desync();
+                Playback::mode = Playback::Mode::CustomSpeed;
+
+                auto Mgr = Danger::GetGhostClipsManager(App.GameScene);
+                if (Mgr is null) {
+                    continue;
+                }
+
+                auto ClipPlayer = Danger::GetMainClipPlayer(Mgr);
+                if (ClipPlayer is null) {
+                    @ClipPlayer = Danger::GetPBClipPlayer(Mgr);
+                }
+                if (ClipPlayer is null) {
+                    continue;
+                }
+
+                const float cur = Danger::GetClipPlayerCurrentTime(ClipPlayer);
+                const float t = cur + Playback::speed * g_dt * 0.001f;
+                if (uint(cur * 1000.0f) == uint(t * 1000.0f)) {
+                    /*
+                    Playback::SetProgress expects a uint of milliseconds, but I think we can set a sub-ms time with a
+                    float so slow playback works correctly
+                    this is framerate dependent - with a high framerate and slow playback speed, if less than a ms of
+                    time would've been added on that frame, it's disregarded entirely
+                    */
+                    warn(Text::Format("cur == t: %.6f", t));
+                }
+                Playback::SetProgress(uint(t * 1000.0f));
+                Patches::noPauseStutter1.Start();
+                Patches::noPauseStutter2.Start();
+
             } else {
+                Patches::noPauseStutter1.Stop();
+                Patches::noPauseStutter2.Stop();
                 continue;
             }
 

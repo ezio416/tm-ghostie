@@ -97,12 +97,14 @@ namespace Playback {
 
         CGameCtnMediaClipPlayer@ ClipPlayer = Danger::GetMainClipPlayer(Mgr);
         if (ClipPlayer !is null) {
+            Dev::SetOffset(ClipPlayer, 0x1b4, current);  // TODO move to Danger
             Danger::SetClipPlayerCurrentTime(ClipPlayer, current);
             Danger::SetClipPlayerStartTime(ClipPlayer, start);
         }
 
         @ClipPlayer = Danger::GetPBClipPlayer(Mgr);
         if (ClipPlayer !is null) {
+            Dev::SetOffset(ClipPlayer, 0x1b4, current);  // TODO move to Danger
             Danger::SetClipPlayerCurrentTime(ClipPlayer, current);
             Danger::SetClipPlayerStartTime(ClipPlayer, start);
         }
