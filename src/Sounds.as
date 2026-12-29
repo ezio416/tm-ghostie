@@ -1,20 +1,20 @@
 namespace Sounds {
     const string[] SOUND_PATHS = {  // should be all of them, but it's easy to add more here
         "GameData/Stadium/Media/Audio/MicWind.Sound.Gbx",
-        "GameData/Vehicles/Cars/CommonMedia/Audio/BodyVibrations.Sound.Gbx",
+        "GameData/Vehicles/Cars/CommonMedia/Audio/BodyVibrations.Sound.Gbx",  // quiet but audible clicks
         "GameData/Vehicles/Cars/CarDesert/Audio/EngineDesert.SoundEngine.Gbx",
         "GameData/Vehicles/Cars/CarRally/Audio/EngineRally.SoundEngine.Gbx",
         "GameData/Vehicles/Cars/CarSnow/Audio/EngineSnow.SoundEngine.Gbx",
         "GameData/Vehicles/Cars/CarSport/Audio/EngineSport.SoundEngine.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/HornContinuous.Sound.Gbx",
-        "GameData/Vehicles/Cars/CommonMedia/Audio/Sparkles.SoundMulti.Gbx",
+        "GameData/Vehicles/Cars/CommonMedia/Audio/Sparkles.SoundMulti.Gbx",  // scraping
         "GameData/Vehicles/Cars/CommonMedia/Audio/SpecialBoost_Loop.Sound.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/SpecialBoost_Loop_2.Sound.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/SpecialBoost_Start.Sound.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/SpecialBoost_Start_2.Sound.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/Turbo.Sound.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/WheelSurface.SoundSurface.Gbx",
-        "GameData/Vehicles/Media/Audio/Sound/CommonCarWheel2.SoundSurface.Gbx"
+        "GameData/Vehicles/Media/Audio/Sound/CommonCarWheel2.SoundSurface.Gbx"  // water
     };
 
     Sound@[] sounds;
