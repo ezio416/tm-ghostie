@@ -288,7 +288,7 @@ namespace Patches {
 
             const string funcName = "Patches::Patch::Stop";
 
-            const string existing = Dev::Read(ptr + offset, (newBytes.Trim().Length + 1) / 3);
+            const string existing = Read();
             if (existing != newBytes) {
                 LogWarning(
                     "unexpected bytes at " + Text::FormatPointer(ptr + offset)
