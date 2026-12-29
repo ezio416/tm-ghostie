@@ -53,6 +53,8 @@ namespace Playback {
 
         const string funcName = "Playback::SetProgress";
 
+        LogTrace(Time::Format(ghostTimeMs), funcName);
+
         if (true
             and ghostTimeMs != uint(pauseAt)
             and ghostTimeMs != lastProgress

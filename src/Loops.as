@@ -219,13 +219,13 @@ namespace Loops {
             }
 
             if (Playback::pauseAt != -1) {
-                LogDebug("pauseAt: " + Time::Format(Playback::pauseAt), funcName);
+                LogTrace("pauseAt: " + Time::Format(Playback::pauseAt), funcName);
                 Danger::SetPhysicsTime(App.GameScene, Playback::pauseAt);
                 continue;
             }
 
             if (Playback::scrubAt != -1) {
-                LogDebug("scrubAt: " + Time::Format(Playback::scrubAt), funcName);
+                LogTrace("scrubAt: " + Time::Format(Playback::scrubAt), funcName);
                 Danger::SetPhysicsTime(App.GameScene, Playback::scrubAt);
                 continue;
             }
@@ -241,7 +241,7 @@ namespace Loops {
             }
 
             const uint time = uint(Danger::GetClipPlayerCurrentTime(ClipPlayer) * 1000.0f);
-            LogDebug("clip player: " + Time::Format(time), funcName);
+            LogTrace("clip player: " + Time::Format(time), funcName);
             Danger::SetPhysicsTime(App.GameScene, time);
         }
     }

@@ -35,6 +35,10 @@ string FormatHexUint(const uint u) {
     return Text::Format("0x%x", u);
 }
 
+string FormatLog(const string&in msg, const string&in funcName = "") {
+    return DebugTimestamp() + (funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg;
+}
+
 void InitAsync() {
     const string funcName = "InitAsync";
 
@@ -69,23 +73,29 @@ void InitAsync() {
 
 void LogDebug(const string&in msg, const string&in funcName = "") {
     if (S_LogLevel >= LogLevel::Debug) {
-        trace("[d] " + DebugTimestamp() + (funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg);
+        trace("[d] " + FormatLog(msg, funcName));
     }
 }
 
 void LogError(const string&in msg, const string&in funcName = "") {
-    error("[e] " + DebugTimestamp() + (funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg);
+    error("[e] " + FormatLog(msg, funcName));
 }
 
 void LogInfo(const string&in msg, const string&in funcName = "") {
     if (S_LogLevel >= LogLevel::Info) {
-        print("[i] " + DebugTimestamp() + (funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg);
+        print("[i] " + FormatLog(msg, funcName));
+    }
+}
+
+void LogTrace(const string&in msg, const string&in funcName = "") {
+    if (S_LogLevel >= LogLevel::Trace) {
+        trace("[t] " + FormatLog(msg, funcName));
     }
 }
 
 void LogWarning(const string&in msg, const string&in funcName = "") {
     if (S_LogLevel >= LogLevel::Warning) {
-        warn("[w] " + DebugTimestamp() + (funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg);
+        warn("[w] " + FormatLog(msg, funcName));
     }
 }
 

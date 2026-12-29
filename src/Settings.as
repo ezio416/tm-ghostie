@@ -17,10 +17,12 @@ enum LogLevel {
     Error,
     Warning,
     Info,
-    Debug
+    Debug,
+    Trace
 }
 
-[Setting category="General" name="Log level" description="'Debug' adds more info to all other logs as well. Don't enable unless asked!"]
+[Setting category="General" name="Log level"
+description="'Debug' and 'Trace' add more info to all other logs as well. Don't select 'Trace' unless asked!"]
 LogLevel S_LogLevel = LogLevel::Info;
 
 [Setting category="General" name="Show debug window"]
