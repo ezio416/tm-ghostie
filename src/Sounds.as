@@ -100,14 +100,14 @@ namespace Sounds {
         return true;
     }
 
-    void MuteAll() {
+    void Mute() {
         LogDebug("", "Sounds::MuteAll");
         for (uint i = sounds.Length; i --> 0;) {
             sounds[i].Mute();
         }
     }
 
-    void RestoreAll() {
+    void Restore() {
         LogDebug("", "Sounds::RestoreAll");
         for (uint i = sounds.Length; i --> 0;) {
             sounds[i].Restore();
@@ -119,5 +119,9 @@ namespace Sounds {
         for (uint i = sounds.Length; i --> 0;) {
             sounds[i].volume = sounds[i].defaultVolume + volume;
         }
+    }
+
+    void Soften() {
+        SetVolumes(S_SofterVolume);
     }
 }

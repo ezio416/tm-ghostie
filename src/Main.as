@@ -47,12 +47,12 @@ void OnSettingsChanged() {
             or Playback::pauseAt != -1
             or Playback::scrubAt != -1
         ) {
-            Sounds::SetVolumes(S_SofterVolume);
+            Sounds::Soften();
         } else {
-            Sounds::RestoreAll();
+            Sounds::Restore();
         }
     } else {
-        Sounds::RestoreAll();
+        Sounds::Restore();
     }
 }
 

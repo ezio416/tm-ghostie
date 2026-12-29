@@ -20,17 +20,17 @@ void RenderDebug() {
     UI::Text("Sounds::sounds: " + Sounds::sounds.Length);
 
     if (UI::Button("mute sounds")) {
-        Sounds::MuteAll();
+        Sounds::Mute();
     }
 
     UI::SameLine();
     if (UI::Button("soften sounds")) {
-        Sounds::SetVolumes(S_SofterVolume);
+        Sounds::Soften();
     }
 
     UI::SameLine();
     if (UI::Button("restore sounds")) {
-        Sounds::RestoreAll();
+        Sounds::Restore();
     }
 
     auto App = cast<CTrackMania>(GetApp());
@@ -118,7 +118,7 @@ void RenderDebug() {
         if (UI::Button(Icons::Pause + " Pause")) {
             Playback::Pause();
             if (S_SoftenSoundsPaused) {
-                Sounds::SetVolumes(S_SofterVolume);
+                Sounds::Soften();
             }
         }
 
@@ -126,7 +126,7 @@ void RenderDebug() {
         if (UI::Button(Icons::Play + " Play")) {
             Playback::Play();
             if (S_SoftenSoundsPaused) {
-                Sounds::RestoreAll();
+                Sounds::Restore();
             }
         }
     }
@@ -189,14 +189,14 @@ void RenderScrubber() {
         if (UI::Button(Icons::Pause + " Pause")) {
             Playback::Pause();
             if (S_SoftenSoundsPaused) {
-                Sounds::SetVolumes(S_SofterVolume);
+                Sounds::Soften();
             }
         }
     } else {
         if (UI::Button(Icons::Play + " Play")) {
             Playback::Play();
             if (S_SoftenSoundsPaused) {
-                Sounds::RestoreAll();
+                Sounds::Restore();
             }
         }
     }
@@ -225,7 +225,7 @@ void RenderScrubber() {
         Playback::SetProgress(new);
         Playback::scrubAt = new;
         if (S_SoftenSoundsPaused) {
-            Sounds::SetVolumes(S_SofterVolume);
+            Sounds::Soften();
         }
         if (Playback::pauseAt != -1) {
             Playback::newPauseAt = new;
@@ -263,7 +263,7 @@ void WatchMouseDownAsync() {
         Patches::noPauseStutter1.Stop();
         Patches::noPauseStutter2.Stop();
         if (S_SoftenSoundsPaused) {
-            Sounds::RestoreAll();
+            Sounds::Restore();
         }
     }
 }

@@ -9,7 +9,7 @@ void Cleanup() {
 
     Patches::Stop();
 
-    Sounds::RestoreAll();
+    Sounds::Restore();
 
     LogInfo("done", funcName);
 }
