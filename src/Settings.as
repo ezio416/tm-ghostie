@@ -7,10 +7,10 @@ bool S_HideWithGame = true;
 [Setting category="General" name="Show/hide with Openplanet UI"]
 bool S_HideWithOP = false;
 
-[Setting category="General" name="Soften car sounds while paused or scrubbing"]
+[Setting category="General" name="Soften car and wind sounds while paused or scrubbing"]
 bool S_SoftenSoundsPaused = true;
 
-[Setting category="General" name="Softer car volume" min=-100.0f max=0.0f]
+[Setting category="General" name="Softer volume" min=-100.0f max=0.0f]
 float S_SofterVolume = -20.0f;
 
 [Setting category="General" name="Show debug window"]

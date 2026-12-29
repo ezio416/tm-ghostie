@@ -21,6 +21,11 @@ void RenderDebug() {
     }
 
     UI::SameLine();
+    if (UI::Button("soften sounds")) {
+        Sounds::SetVolumes(S_SofterVolume);
+    }
+
+    UI::SameLine();
     if (UI::Button("restore sounds")) {
         Sounds::RestoreAll();
     }

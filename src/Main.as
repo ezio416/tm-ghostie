@@ -35,6 +35,21 @@ void OnDisabled() {
     OnDestroyed();
 }
 
+void OnSettingsChanged() {
+    if (S_SoftenSoundsPaused) {
+        if (false
+            or Playback::pauseAt != -1
+            or Playback::scrubAt != -1
+        ) {
+            Sounds::SetVolumes(S_SofterVolume);
+        } else {
+            Sounds::RestoreAll();
+        }
+    } else {
+        Sounds::RestoreAll();
+    }
+}
+
 void Render() {
     if (S_Debug) {
         if (UI::Begin(PLUGIN_TITLE + " (debug)###debug-" + PLUGIN_META.ID, S_Debug)) {

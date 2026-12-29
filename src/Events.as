@@ -484,20 +484,22 @@ namespace Events {
         }
 
         void OnRecordToggleGhost(MLHook::PendingEvent@ event) {
-            const string funcName = "Events::Triggers::OnRecordToggleGhost";
-            LogPrint(ML::EventToString(event), funcName);
+            // const string funcName = "Events::Triggers::OnRecordToggleGhost";
+            // LogPrint(ML::EventToString(event), funcName);
             // TODO OnRecordToggleGhost
+            // actually this might not be needed?
         }
 
         void OnRecordUpdatePBGhostVisibility(MLHook::PendingEvent@ event) {
-            const string funcName = "Events::Triggers::OnRecordUpdatePBGhostVisibility";
-            LogPrint(ML::EventToString(event), funcName);
+            // const string funcName = "Events::Triggers::OnRecordUpdatePBGhostVisibility";
+            // LogPrint(ML::EventToString(event), funcName);
             // TODO OnRecordUpdatePBGhostVisibility
+            // actually this might not be needed?
         }
 
         bool OnSpectatorSetForcedTargetGhost() {
             const string funcName = "Events::Triggers::OnSpectatorSetForcedTargetGhost";
-            LogTrace("", funcName);
+            // LogTrace("", funcName);
 
             if (true
                 and !g_clickedRecordSpectate

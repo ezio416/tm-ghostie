@@ -1,5 +1,6 @@
 namespace Sounds {
     const string[] SOUND_PATHS = {  // should be all of them, but it's easy to add more here
+        "GameData/Stadium/Media/Audio/MicWind.Sound.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/BodyVibrations.Sound.Gbx",
         "GameData/Vehicles/Cars/CarDesert/Audio/EngineDesert.SoundEngine.Gbx",
         "GameData/Vehicles/Cars/CarRally/Audio/EngineRally.SoundEngine.Gbx",
@@ -8,6 +9,8 @@ namespace Sounds {
         "GameData/Vehicles/Cars/CommonMedia/Audio/Sparkles.SoundMulti.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/SpecialBoost_Loop.Sound.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/SpecialBoost_Loop_2.Sound.Gbx",
+        "GameData/Vehicles/Cars/CommonMedia/Audio/SpecialBoost_Start.Sound.Gbx",
+        "GameData/Vehicles/Cars/CommonMedia/Audio/SpecialBoost_Start_2.Sound.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/Turbo.Sound.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/WheelSurface.SoundSurface.Gbx",
         "GameData/Vehicles/Media/Audio/Sound/CommonCarWheel2.SoundSurface.Gbx"
@@ -30,7 +33,10 @@ namespace Sounds {
             }
 
             set {
-                if (sound !is null) {
+                if (true
+                    and sound !is null
+                    and sound.VolumedB != value
+                ) {
                     sound.VolumedB = value;
 
                     LogTrace("setting volume of " + name + " to " + value, "Sounds::Sound::set_volume");
