@@ -294,6 +294,8 @@ namespace Loops {
         while (true) {
             yield();
 
+            // TODO weird with nonstandard playback speed
+
             if (SpectatingGhost()) {
                 Patches::wheelInteractions.Start();
             } else {

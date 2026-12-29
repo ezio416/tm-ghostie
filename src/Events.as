@@ -334,7 +334,7 @@ namespace Events {
     namespace ML {
         const MLHook::HookMLEventsByType@[] hooks = {
             RecordSpectate(),
-            // RecordToggleGhost(),
+            // RecordToggleGhost(),  // TODO these might be needed for nonstandard playback speed
             // RecordUpdatePBGhostVisibility()
         };
 

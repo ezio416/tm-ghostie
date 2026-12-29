@@ -268,7 +268,7 @@ void RenderScrubber() {
 void ScrubAsync(int64 scroll) {
     const string funcName = "ScrubAsync";
 
-    if (scroll != 0) {
+    if (scroll != 0) {  // TODO broken under nonstandard playback speed
         LogInfo(
             "scrolled " + (scroll > 0 ? "+" : "") + scroll + " ms to " + Time::Format(Playback::scrubAt),
             funcName
