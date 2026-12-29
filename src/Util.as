@@ -46,13 +46,7 @@ void InitAsync() {
     Events::Hooks::updateGPSClipTime.Start();
     Events::Intercepts::Start();
     Events::ML::Start();
-
-    Meta::StartWithRunContext(Meta::RunContext::BeforeScripts, Loops::CheckBackToMainMenu);
-    startnew(Loops::HideFade);
-    startnew(Loops::LoopDesyncedGhosts);
-    startnew(Loops::SetGhostsStartTime);
-    startnew(Loops::SetPhysicsTime);
-    startnew(Loops::WheelInteractionsPatch);
+    Loops::Start();
 }
 
 void LogError(const string&in msg, const string&in funcName = "") {

@@ -242,6 +242,15 @@ namespace Loops {
         }
     }
 
+    void Start() {
+        Meta::StartWithRunContext(Meta::RunContext::BeforeScripts, Loops::CheckBackToMainMenu);
+        startnew(Loops::HideFade);
+        startnew(Loops::LoopDesyncedGhosts);
+        startnew(Loops::SetGhostsStartTime);
+        startnew(Loops::SetPhysicsTime);
+        startnew(Loops::WheelInteractionsPatch);
+    }
+
     void WheelInteractionsPatch() {
         // const string funcName = "Loops::WheelInteractionsPatch";
 
