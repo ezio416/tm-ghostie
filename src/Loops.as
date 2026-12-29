@@ -189,18 +189,8 @@ namespace Loops {
                     continue;
                 }
 
-                const float cur = Danger::GetClipPlayerCurrentTime(ClipPlayer);
-                const float t = cur + Playback::speed * g_dt * 0.001f;
-                if (uint(cur * 1000.0f) == uint(t * 1000.0f)) {
-                    /*
-                    Playback::SetProgress expects a uint of milliseconds, but I think we can set a sub-ms time with a
-                    float so slow playback works correctly
-                    this is framerate dependent - with a high framerate and slow playback speed, if less than a ms of
-                    time would've been added on that frame, it's disregarded entirely
-                    */
-                    warn(Text::Format("cur == t: %.6f", t));
-                }
-                Playback::SetProgressFloat(t);
+                Playback::SetProgressFloat(Danger::GetClipPlayerCurrentTime(ClipPlayer)
+                    + Playback::speed * g_dt * 0.001f);
                 Patches::noPauseStutter1.Start();
                 Patches::noPauseStutter2.Start();
 

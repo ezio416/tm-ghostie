@@ -262,7 +262,7 @@ void RenderScrubber() {
         }
     }
 
-    Playback::speed = UI::SliderFloat("speed", Playback::speed, -2.0f, 2.0f);
+    Playback::speed = UI::SliderFloat("speed", Playback::speed, -2.0f, 2.0f, "%.6f");
 }
 
 void ScrubAsync(int64 scroll) {
