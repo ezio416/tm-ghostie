@@ -343,8 +343,8 @@ namespace Events {
     namespace ML {
         const MLHook::HookMLEventsByType@[] hooks = {
             RecordSpectate(),
-            RecordToggleGhost(),
-            RecordUpdatePBGhostVisibility()
+            // RecordToggleGhost(),
+            // RecordUpdatePBGhostVisibility()
         };
 
         class RecordSpectate : MLHook::HookMLEventsByType {

@@ -50,8 +50,6 @@ Ghostie requires [MLHook](https://openplanet.dev/plugin/mlhook). Ghostie also bl
     - we block this call when:
       - the game switches which ghost we're spectating
       - we desynced from the game's ghost loop by pausing or scrubbing and it tries to restart it
-    <!-- - when blocking, also call `App.CurrentPlayground.UIConfigs[0].`[`Spectator_SetForcedTarget_Ghost`](#_spectator_setforcedtarget_ghost)`(MwId(2))` -->
-      <!-- - when the game calls this, it always passes a value of `2`, and I'm not sure of any instances when it wouldn't -->
     - same function I claim Ghostie is a wrapper for
 
   - ##### _Spectator_SetForcedTarget_Ghost
@@ -84,12 +82,20 @@ Ghostie requires [MLHook](https://openplanet.dev/plugin/mlhook). Ghostie also bl
   - it would be nice to leave this behavior in, but its animation runs on a fixed clock that desyncs from the ghosts when we pause or scrub
   - this is not cleaned up by Ghostie in any way, but you can just re-enter a map (with Ghostie disabled) to get it back
 
+- ##### LoopDesyncedGhosts
+  - checks if ghosts are at the end of the timer and restarts them
+  - this is needed because we block the game's calls to restart ghosts
+
 - ##### SetGhostsStartTime
   - sets ghosts' start time in order to pause or scrub them
   - also watches for a flag that the loaded ghosts changed and:
     - disables [Patches::NoPauseStutter](#nopausestutter) and re-enables on the next frame
     - if not done and we're paused, the game's camera gets stuck at the thumbnail location until time is resumed
     - flag gets set from various places, essentially it's a "pause state needs refreshing" flag
+
+- ##### SetPhysicsTime
+  - sets the physics time in the game scene to the pause time, scrub time, or the ghost's own time
+  - this is a way to ensure reactor animations (and probably other things) display correctly, regardless of the playback state
 
 - ##### WheelInteractionsPatch
   - applies [Patches::WheelInteractions](#wheelinteractions) while spectating a ghost
