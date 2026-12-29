@@ -11,9 +11,11 @@ void RenderDebug() {
     UI::Text("g_run: " + g_run);
     UI::Text("g_switchingTarget: " + g_switchingTarget);
     UI::Text("g_whenBlockedSetStartTime: " + g_whenBlockedSetStartTime);
-    UI::Text("Playback::pauseAt: " + Playback::pauseAt + " (" + Time::Format(Playback::pauseAt) + ")");
+    UI::Text("Playback::mode: " + tostring(Playback::mode));
     UI::Text("Playback::newPauseAt: " + Playback::newPauseAt + " (" + Time::Format(Playback::newPauseAt) + ")");
+    UI::Text("Playback::pauseAt: " + Playback::pauseAt + " (" + Time::Format(Playback::pauseAt) + ")");
     UI::Text("Playback::scrubAt: " + Playback::scrubAt + " (" + Time::Format(Playback::scrubAt) + ")");
+    UI::Text("Playback::speed: " + Playback::speed);
     UI::Text("Events::Hooks::updateGPSClipTime.ptr: " + Text::FormatPointer(Events::Hooks::updateGPSClipTime.ptr));
     UI::Text("Events::Hooks::updateGPSClipTime.cavePtr: " + Text::FormatPointer(Events::Hooks::updateGPSClipTime.cavePtr));
     UI::Text("Events::Hooks::updateGPSClipTime.oldBytes: " + Events::Hooks::updateGPSClipTime.oldBytes);
@@ -247,6 +249,7 @@ void WatchMouseDownAsync() {
         and UI::IsMouseDown()
         and (spec = SpectatingGhost())
     ) {
+        Playback::mode = Playback::Mode::Scrub;
         yield();
     }
 
@@ -260,10 +263,20 @@ void WatchMouseDownAsync() {
     Playback::scrubAt = -1;
 
     if (Playback::pauseAt == -1) {
+        if (Playback::speed == 1.0f) {
+            Playback::mode = Playback::Mode::Normal;
+        } else {
+            Playback::mode = Playback::Mode::CustomSpeed;
+        }
+
         Patches::noPauseStutter1.Stop();
         Patches::noPauseStutter2.Stop();
+
         if (S_SoftenSoundsPaused) {
             Sounds::Restore();
         }
+
+    } else {
+        Playback::mode = Playback::Mode::Pause;
     }
 }

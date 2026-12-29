@@ -1,10 +1,19 @@
 namespace Playback {
     const uint MIN_PROGRESS = 10;  // below this and the game acts weird
 
-    uint lastProgress = MAX_UINT;
-    int  newPauseAt   = -1;
-    int  pauseAt      = -1;
-    int  scrubAt      = -1;
+    uint  lastProgress = MAX_UINT;
+    Mode  mode         = Mode::Normal;
+    int   newPauseAt   = -1;
+    int   pauseAt      = -1;
+    int   scrubAt      = -1;
+    float speed        = 1.0f;
+
+    enum Mode {
+        CustomSpeed,
+        Normal,
+        Pause,
+        Scrub
+    }
 
     void Pause() {
         auto App = cast<CTrackMania>(GetApp());
@@ -21,6 +30,7 @@ namespace Playback {
 
         pauseAt = App.Network.PlaygroundClientScriptAPI.GameTime - Danger::GetGhostsStartTime(Playground.Arena.Rules);
         LogInfo(Time::Format(pauseAt), "Playback::Pause");
+        mode = Mode::Pause;
         Patches::noPauseStutter1.Start();
         Patches::noPauseStutter2.Start();
         Desync();
@@ -32,6 +42,7 @@ namespace Playback {
             pauseAt = -1;
         }
 
+        mode = speed == 1.0f ? Mode::Normal : Mode::CustomSpeed;
         Patches::noPauseStutter1.Stop();
         Patches::noPauseStutter2.Stop();
     }
