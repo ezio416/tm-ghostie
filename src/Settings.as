@@ -1,10 +1,10 @@
 [Setting category="General" name="Show scrubber while spectating ghost"]
 bool S_Scrubber = true;
 
-[Setting category="General" name="Show/hide with game UI"]
+[Setting category="General" name="Show/hide with game UI" enableif="S_Scrubber"]
 bool S_HideWithGame = true;
 
-[Setting category="General" name="Show/hide with Openplanet UI"]
+[Setting category="General" name="Show/hide with Openplanet UI" enableif="S_Scrubber"]
 bool S_HideWithOP = false;
 
 [Setting category="General" name="Soften car and wind sounds while paused or scrubbing"]
