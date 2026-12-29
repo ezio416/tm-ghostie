@@ -22,6 +22,20 @@ namespace Danger {
     const uint16 O_SCENE_PHYSICS_TIME               = GetMemberOffset("ISceneVis", "ScenePhy") - 0xc;
     const uint16 O_UI_CONFIG_SPECTATING_INSTANCE_ID = GetMemberOffset("CGamePlaygroundUIConfig", "SpectatorCamAutoLatitude") - 0x14;
 
+    // used for hooks and patches
+    mixin class InstructionReplacement {
+        bool   active    = false;
+        uint   byteCount = 0x0;
+        uint   offset    = 0x0;
+        string oldBytes;
+        string pattern;
+        uint64 ptr       = NULL;
+
+        string Read() const final {
+            return ptr == NULL ? "" : Dev::Read(ptr + offset, byteCount).ToLower();
+        }
+    }
+
     bool GetBackToMainMenuRequested(CGameCtnApp@ App) {
         if (!Safety::ShouldRun()) {
             return false;
@@ -210,14 +224,8 @@ namespace Patches {
         wheelInteractions
     };
 
-    class Patch {
-        bool   active    = false;
-        uint   byteCount = 0x0;
+    class Patch : Danger::InstructionReplacement {
         string newBytes;
-        uint   offset;
-        string oldBytes;
-        string pattern;
-        uint64 ptr;
 
         Patch(const string&in pattern, const string&in newBytes, const uint offset = 0x0) {
             const string funcName = "Patches::Patch";
@@ -234,10 +242,6 @@ namespace Patches {
 
             byteCount = (newBytes.Trim().Length + 1) / 3;
             oldBytes = Read();
-        }
-
-        string Read() const {
-            return ptr == NULL ? "" : Dev::Read(ptr + offset, byteCount).ToLower();
         }
 
         void Start() {

@@ -82,20 +82,15 @@ namespace Events {
             }
         }
 
-        class Hook {
-            bool           active    = false;
-            uint           byteCount = 0x0;
-            uint64         cavePtr   = NULL;
+        class Hook : Danger::InstructionReplacement {
+            uint64         cavePtr = NULL;
             string         func;
             Dev::HookInfo@ hook;
-            uint           offset;
-            string         oldBytes;
             uint           padding;
-            string         pattern;
-            uint64         ptr;
 
             /*
             who says angelscript doesn't have reflection?
+            (this is stupid, don't do this)
             */
             string get_className() const final {
                 if (cast<FunctionHook>(this) !is null) {
@@ -125,10 +120,6 @@ namespace Events {
 
             ~Hook() {
                 Stop();
-            }
-
-            string Read() const {
-                return ptr == NULL ? "" : Dev::Read(ptr + offset, byteCount).ToLower();
             }
 
             /*
