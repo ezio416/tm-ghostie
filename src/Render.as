@@ -158,12 +158,20 @@ void RenderScrubber() {
         return;
     }
 
+    if (g_lastRequestedSpecId == MAX_UINT) {
+        try {
+            g_lastRequestedSpecId = Danger::GetSpectatingGhostInstanceId(App.CurrentPlayground.UIConfigs[0]);
+        } catch {
+            return;
+        }
+    }
+
     auto Ghost = Danger::GetGhostFromInstanceId(Mgr, g_lastRequestedSpecId);
     if (false
         or Ghost is null
         or Ghost.GhostModel is null
     ) {
-        UI::Text("\\$f00missing ghost (did you install or reload Ghostie while spectating a ghost? don't do that)");
+        UI::Text("\\$f00missing ghost");
         return;
     }
 

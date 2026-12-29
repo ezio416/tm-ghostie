@@ -9,16 +9,17 @@ namespace Danger {
     const uint I_SCENE_GHOST_CLIPS_MGR = 37;
 
     // offsets
-    const uint16 O_APP_BACK_TO_MAIN_MENU_REQUESTED = GetMemberOffset("CGameCtnApp", "Editor") - 0x24;
-    const uint16 O_ARENA_RULES_GHOSTS_START        = GetMemberOffset("CSmArenaRules", "RulesStateEndTime") + 0x4;
-    const uint16 O_CLIP_PLAYER_CURRENT_TIME        = GetMemberOffset("CGameCtnMediaClipPlayer", "EdMediaTracks") + 0x2d0;
-    const uint16 O_CLIP_PLAYER_GHOST_VISENTUID     = GetMemberOffset("NGameGhostClips_SClipPlayerGhost", "VisEntUId");
-    const uint16 O_CLIP_PLAYER_START_TIME          = GetMemberOffset("CGameCtnMediaClipPlayer", "EdMediaTracks") + 0x2b0;
-    const uint16 O_CLIPS_MGR_GHOST_INSTANCE_IDS    = GetMemberOffset("NGameGhostClips_SMgr", "Ghosts") + 0x10;
-    const uint16 O_CLIPS_MGR_MAIN_CLIP_PLAYER      = 0x30;
-    const uint16 O_CLIPS_MGR_PB_CLIP_PLAYER        = O_CLIPS_MGR_MAIN_CLIP_PLAYER + 0x20;
-    const uint16 O_SCENE_MANAGER_COUNT             = 0x8;
-    const uint16 O_SCENE_MANAGERS                  = 0x10;
+    const uint16 O_APP_BACK_TO_MAIN_MENU_REQUESTED  = GetMemberOffset("CGameCtnApp", "Editor") - 0x24;
+    const uint16 O_ARENA_RULES_GHOSTS_START         = GetMemberOffset("CSmArenaRules", "RulesStateEndTime") + 0x4;
+    const uint16 O_CLIP_PLAYER_CURRENT_TIME         = GetMemberOffset("CGameCtnMediaClipPlayer", "EdMediaTracks") + 0x2d0;
+    const uint16 O_CLIP_PLAYER_GHOST_VISENTUID      = GetMemberOffset("NGameGhostClips_SClipPlayerGhost", "VisEntUId");
+    const uint16 O_CLIP_PLAYER_START_TIME           = GetMemberOffset("CGameCtnMediaClipPlayer", "EdMediaTracks") + 0x2b0;
+    const uint16 O_CLIPS_MGR_GHOST_INSTANCE_IDS     = GetMemberOffset("NGameGhostClips_SMgr", "Ghosts") + 0x10;
+    const uint16 O_CLIPS_MGR_MAIN_CLIP_PLAYER       = 0x30;
+    const uint16 O_CLIPS_MGR_PB_CLIP_PLAYER         = O_CLIPS_MGR_MAIN_CLIP_PLAYER + 0x20;
+    const uint16 O_SCENE_MANAGER_COUNT              = 0x8;
+    const uint16 O_SCENE_MANAGERS                   = 0x10;
+    const uint16 O_UI_CONFIG_SPECTATING_INSTANCE_ID = GetMemberOffset("CGamePlaygroundUIConfig", "SpectatorCamAutoLatitude") - 0x14;
 
     bool GetBackToMainMenuRequested(CGameCtnApp@ App) {
         if (!Safety::ShouldRun()) {
@@ -162,6 +163,14 @@ namespace Danger {
 
     uint64 GetPointer(CMwNod@ Nod) {
         return Dev::ForceCast<uint64>(Nod).Get();
+    }
+
+    uint GetSpectatingGhostInstanceId(CGamePlaygroundUIConfig@ Config) {
+        if (!Safety::ShouldRun()) {
+            return MAX_UINT;
+        }
+
+        return Dev::GetOffsetUint32(Config, O_UI_CONFIG_SPECTATING_INSTANCE_ID);
     }
 
     void SetClipPlayerCurrentTime(CGameCtnMediaClipPlayer@ ClipPlayer, const float time) {
