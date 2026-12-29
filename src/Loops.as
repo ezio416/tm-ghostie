@@ -121,7 +121,11 @@ namespace Loops {
             const uint currTimeMs = uint(Danger::GetClipPlayerCurrentTime(ClipPlayer) * 1000.0f);
             const uint totalTimeMs = Ghost.GhostModel.RaceTime;
 
-            if (currTimeMs + 10 >= totalTimeMs) {
+            /*
+            use 9 here because we set max scrubber time to be totalTimeMs - 10
+            this allows pausing at the end of the scrubber
+            */
+            if (currTimeMs + 9 >= totalTimeMs) {
                 LogTrace("end of playback, restarting", funcName);
                 Playback::Restart();
             }

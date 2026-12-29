@@ -207,7 +207,7 @@ void RenderScrubber() {
         "##scrubber",
         currTimeMs,
         Playback::MIN_PROGRESS,
-        totalTimeMs,
+        totalTimeMs - Playback::MIN_PROGRESS,
         Time::Format(currTimeMs) + " / " + Time::Format(totalTimeMs)
     );
 
