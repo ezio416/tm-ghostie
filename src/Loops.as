@@ -1,6 +1,7 @@
 namespace Loops {
     bool checkBackToMainMenu    = false;
     bool hideFade               = false;
+    bool loopDesyncedGhosts     = false;
     bool setGhostsStartTime     = false;
     bool wheelInteractionsPatch = false;
 
@@ -71,6 +72,56 @@ namespace Loops {
 
             while (Network.ClientManiaAppPlayground !is null) {
                 yield();
+            }
+        }
+    }
+
+    void LoopDesyncedGhosts() {
+        // const string funcName = "Loops::LoopDesyncedGhosts";
+
+        if (loopDesyncedGhosts) {
+            return;
+        }
+
+        loopDesyncedGhosts = true;
+
+        auto App = cast<CTrackMania>(GetApp());
+
+        while (true) {
+            yield();
+
+            if (false
+                or !g_desync
+                or Playback::scrubAt != -1
+                or !SpectatingGhost()
+            ) {
+                continue;
+            }
+
+            auto Mgr = Danger::GetGhostClipsManager(App.GameScene);
+            if (Mgr is null) {
+                continue;
+            }
+
+            auto MainClipPlayer = Danger::GetMainClipPlayer(Mgr);
+            auto ClipPlayer = MainClipPlayer !is null ? MainClipPlayer : Danger::GetPBClipPlayer(Mgr);
+            if (ClipPlayer is null) {
+                continue;
+            }
+
+            auto Ghost = Danger::GetGhostFromInstanceId(Mgr, g_lastRequestedSpecId);
+            if (false
+                or Ghost is null
+                or Ghost.GhostModel is null
+            ) {
+                continue;
+            }
+
+            const uint currTimeMs = uint(Danger::GetClipPlayerCurrentTime(ClipPlayer) * 1000.0f);
+            const uint totalTimeMs = Ghost.GhostModel.RaceTime;
+
+            if (currTimeMs + 10 >= totalTimeMs) {
+                Playback::Restart();
             }
         }
     }

@@ -49,6 +49,7 @@ void InitAsync() {
 
     Meta::StartWithRunContext(Meta::RunContext::BeforeScripts, Loops::CheckBackToMainMenu);
     startnew(Loops::HideFade);
+    startnew(Loops::LoopDesyncedGhosts);
     startnew(Loops::SetGhostsStartTime);
     startnew(Loops::WheelInteractionsPatch);
 }
