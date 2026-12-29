@@ -19,6 +19,7 @@ namespace Danger {
     const uint16 O_CLIPS_MGR_PB_CLIP_PLAYER         = O_CLIPS_MGR_MAIN_CLIP_PLAYER + 0x20;
     const uint16 O_SCENE_MANAGER_COUNT              = 0x8;
     const uint16 O_SCENE_MANAGERS                   = 0x10;
+    const uint16 O_SCENE_PHYSICS_TIME               = GetMemberOffset("ISceneVis", "ScenePhy") - 0xc;
     const uint16 O_UI_CONFIG_SPECTATING_INSTANCE_ID = GetMemberOffset("CGamePlaygroundUIConfig", "SpectatorCamAutoLatitude") - 0x14;
 
     bool GetBackToMainMenuRequested(CGameCtnApp@ App) {
@@ -187,6 +188,14 @@ namespace Danger {
         }
 
         Dev::SetOffset(ClipPlayer, O_CLIP_PLAYER_START_TIME, time);
+    }
+
+    void SetPhysicsTime(ISceneVis@ Scene, const uint time) {
+        if (!Safety::ShouldRun()) {
+            return;
+        }
+
+        Dev::SetOffset(Scene, O_SCENE_PHYSICS_TIME, time);
     }
 }
 

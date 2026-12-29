@@ -3,6 +3,7 @@ namespace Loops {
     bool hideFade               = false;
     bool loopDesyncedGhosts     = false;
     bool setGhostsStartTime     = false;
+    bool setPhysicsTime    = false;
     bool wheelInteractionsPatch = false;
 
     void CheckBackToMainMenu() {
@@ -193,6 +194,41 @@ namespace Loops {
                 Patches::noPauseStutter1.Start();
                 Patches::noPauseStutter2.Start();
             }
+        }
+    }
+
+    void SetPhysicsTime() {
+        // const string funcName = "Loops::SetPhysicsTime";
+
+        if (setPhysicsTime) {
+            return;
+        }
+
+        setPhysicsTime = true;
+
+        auto App = cast<CTrackMania>(GetApp());
+
+        while (true) {
+            yield();
+
+            if (!SpectatingGhost()) {
+                continue;
+            }
+
+            try {
+                Danger::SetPhysicsTime(
+                    App.GameScene,
+                    Playback::pauseAt != -1
+                        ? Playback::pauseAt
+                        : Playback::scrubAt != -1
+                            ? Playback::scrubAt
+                            : uint(Danger::GetClipPlayerCurrentTime(
+                                Danger::GetMainClipPlayer(
+                                    Danger::GetGhostClipsManager(App.GameScene)
+                                )
+                            ) * 1000.0f)
+                );
+            } catch { }
         }
     }
 

@@ -51,6 +51,7 @@ void InitAsync() {
     startnew(Loops::HideFade);
     startnew(Loops::LoopDesyncedGhosts);
     startnew(Loops::SetGhostsStartTime);
+    startnew(Loops::SetPhysicsTime);
     startnew(Loops::WheelInteractionsPatch);
 }
 
