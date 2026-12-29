@@ -213,7 +213,7 @@ void RenderScrubber() {
         "##scrubber",
         currTimeMs,
         Playback::MIN_PROGRESS,
-        totalTimeMs - Playback::MIN_PROGRESS,
+        totalTimeMs - Playback::MIN_PROGRESS,  // TODO not actually good enough for all maps
         Time::Format(currTimeMs) + " / " + Time::Format(totalTimeMs)
     );
 
