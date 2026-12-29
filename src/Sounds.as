@@ -6,6 +6,7 @@ namespace Sounds {
         "GameData/Vehicles/Cars/CarRally/Audio/EngineRally.SoundEngine.Gbx",
         "GameData/Vehicles/Cars/CarSnow/Audio/EngineSnow.SoundEngine.Gbx",
         "GameData/Vehicles/Cars/CarSport/Audio/EngineSport.SoundEngine.Gbx",
+        "GameData/Vehicles/Cars/CommonMedia/Audio/HornContinuous.Sound.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/Sparkles.SoundMulti.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/SpecialBoost_Loop.Sound.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/SpecialBoost_Loop_2.Sound.Gbx",
