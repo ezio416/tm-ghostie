@@ -49,7 +49,7 @@ namespace Playback {
         }
 
         if (true
-            and ghostTimeMs != pauseAt
+            and ghostTimeMs != uint(pauseAt)
             and ghostTimeMs != lastProgress
         ) {
             LogTrace("new time: " + Time::Format(ghostTimeMs), "Playback::SetProgress");
@@ -63,6 +63,10 @@ namespace Playback {
         cast<CSmArenaRulesMode>(App.PlaygroundScript).Ghosts_SetStartTime(g_lastSetStartTime);
 
         Desync();
+
+        /*
+        we need to set some values in the clip players to fix small things like scrubbing forward
+        */
 
         NGameGhostClips_SMgr@ Mgr = Danger::GetGhostClipsManager(App.GameScene);
         if (Mgr is null) {

@@ -61,6 +61,7 @@ void Render() {
 
     if (false
         or !S_Scrubber
+        or !g_run
         or (true
             and S_HideWithGame
             and !UI::IsGameUIVisible()
