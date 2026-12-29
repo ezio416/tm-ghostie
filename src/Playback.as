@@ -18,7 +18,7 @@ namespace Playback {
         LogTrace(Time::Format(pauseAt), "Playback::Pause");
         Patches::noPauseStutter1.Start();
         Patches::noPauseStutter2.Start();
-        g_desync = true;
+        Desync();
     }
 
     void Play() {
@@ -29,7 +29,7 @@ namespace Playback {
     }
 
     void Restart() {
-        SetProgress(1);
+        LogTrace("", "Playback::Restart");
     }
 
     void SetProgress(const uint progress) {

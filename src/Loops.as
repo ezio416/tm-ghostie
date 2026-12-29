@@ -107,8 +107,12 @@ namespace Loops {
                 continue;
             }
 
-            g_lastSetStartTime = App.Network.PlaygroundClientScriptAPI.GameTime - Playback::pauseAt;
-            Mode.Ghosts_SetStartTime(g_lastSetStartTime);
+            /*
+            without this logic below, a lot of UI interactions cause the camera to jump to the map thumbnail's position,
+            and even with it, it will show that for a frame when switching. I want it to not do that.
+            I was going to need to do this for toggle ghost and toggle pb events but I guess I don't now? also, toggling
+            ghosts works without even the frame on thumbnail which is exactly what I want for switching and toggling PB!
+            */
 
             if (g_doSwitchTarget) {
                 g_doSwitchTarget = false;

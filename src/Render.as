@@ -106,6 +106,7 @@ void RenderDebug() {
         and Ghost.GhostModel !is null
     ) {
         UI::Text("spectating: " + Ghost.GhostModel.GhostNickname);
+        UI::Text("ghost length: " + Time::Format(Ghost.GhostModel.RaceTime));
     } else {
         UI::Text("\\$ff0ghost null");
     }
@@ -129,6 +130,12 @@ void RenderDebug() {
 
     if (UI::Button(Icons::Refresh + " Restart")) {
         Playback::Restart();
+    }
+
+    if (UI::Button("set spec target")) {
+        try {
+            App.CurrentPlayground.UIConfigs[0].Spectator_SetForcedTarget_Ghost(MwId(g_lastRequestedSpecId));
+        } catch { }
     }
 }
 

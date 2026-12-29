@@ -8,6 +8,15 @@ void Cleanup() {
     Sounds::RestoreAll();
 }
 
+void Desync() {
+    if (g_desync) {
+        return;
+    }
+
+    g_desync = true;
+    LogTrace("Ghostie is now controlling ghost playback", "Desync");
+}
+
 string FormatHexUint(const uint u) {
     return Text::Format("0x%x", u);
 }
