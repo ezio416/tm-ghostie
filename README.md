@@ -28,7 +28,10 @@ I see code as a form of art. When I write code, every single character is purpos
 Ghostie requires [MLHook](https://openplanet.dev/plugin/mlhook). Ghostie also blocks Ghosts++ from loading, largely due to the fact both plugins need to make hooks in the same places and it is complicated to make that work safely.
 
 ## How Ghostie Works
-[`CSmArenaRulesMode`](https://next.openplanet.dev/ShootMania/CSmArenaRulesMode)`.Ghosts_SetStartTime(int StartTime)` sets the start time for ghosts while spectating them. Ghostie, like many other ghost plugins, is essentially just a complicated wrapper for this function. This object is found at `App.PlaygroundScript` when playing a map but is `null` when on a server. Pausing and scrubbing a GPS ghost works a bit differently.
+[`CSmArenaRulesMode`](https://next.openplanet.dev/ShootMania/CSmArenaRulesMode)`.Ghosts_SetStartTime(int StartTime)` sets the start time for ghosts while spectating them. Ghostie, like many other ghost plugins, is essentially just a complicated wrapper for this function. This object is found at `App.PlaygroundScript` when playing a map but is `null` while on a server. Pausing and scrubbing a GPS ghost works a bit differently.
+
+### Cleanup
+Ghostie should be quite good about cleaning up its remnants upon unloading or disabling. If there is anything that feels like it isn't being cleaned up properly (besides the fade animations), [please report it!](https://github.com/ezio416/tm-ghostie/issues)
 
 ### Events
 - #### Hooks (`Dev::Hook`)
@@ -100,6 +103,9 @@ Ghostie requires [MLHook](https://openplanet.dev/plugin/mlhook). Ghostie also bl
 - ##### WheelInteractionsPatch
   - applies [Patches::WheelInteractions](#wheelinteractions) while spectating a ghost
 
+### Modes
+Ghostie only works in solo mode while spectating a ghost or watching a GPS. This is to prevent any kind of cheating or accusations of such. If you find that the plugin is accessible in any other circumstance, [please report it!](https://github.com/ezio416/tm-ghostie/issues)
+
 ### Patches (`Dev::Patch`)
 It's worth noting that `Patch` does the same thing as `Write` (except also returning the original bytes which are not used in this case), but is used explicitly in Ghostie for clarity of intention.
 
@@ -111,6 +117,9 @@ It's worth noting that `Patch` does the same thing as `Write` (except also retur
 - ##### WheelInteractions
   - fixes ghosts' wheels' interactions with the environment, e.g. skids, smoke, etc.
   - applied while spectating a ghost
+
+### Sounds
+Sounds are handled in the same way as one of my other plugins, [Quieter](https://openplanet.dev/plugin/quieter). Upon initialization, the plugin loads [`CPlugSound`](https://next.openplanet.dev/Plug/CPlugSound) objects from GameData which seem to be safe to hold handles onto forever. When the setting is enabled and when playback is nonstandard, these sounds' volumes are reduced by the desired amount. The amazing thing is that this is persistent for the lifetime of the game, and applies to all [`CAudioSource`](https://next.openplanet.dev/Audio/CAudioSource)s that already exist or will. The downside is this - if not cleaned up properly, a full game restart is required to restore volumes back to their original states.
 
 ## Tests
 Openplanet has a fairly new testing API which Ghostie makes some use of.

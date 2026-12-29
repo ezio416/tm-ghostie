@@ -57,7 +57,7 @@ void OnSettingsChanged() {
 }
 
 void Render() {
-    if (S_Debug) {
+    if (S_Debug) {  // debug window disregards visibility settings
         if (UI::Begin(
             PLUGIN_TITLE + " (debug)###debug-" + PLUGIN_META.ID,
             S_Debug,

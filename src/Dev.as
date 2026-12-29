@@ -36,6 +36,7 @@ namespace Danger {
         }
     }
 
+    // needs to be called under Meta::RunContext::BeforeScripts
     bool GetBackToMainMenuRequested(CGameCtnApp@ App) {
         if (!Safety::ShouldRun()) {
             return false;
@@ -146,6 +147,7 @@ namespace Danger {
         return Dev::GetOffsetUint32(Rules, O_ARENA_RULES_GHOSTS_START);
     }
 
+    // seems to contain all ghosts except one of the PBs
     CGameCtnMediaClipPlayer@ GetMainClipPlayer(NGameGhostClips_SMgr@ Mgr) {
         if (!Safety::ShouldRun()) {
             return null;
@@ -163,6 +165,7 @@ namespace Danger {
         return Reflection::GetType(className).GetMember(memberName).Offset;
     }
 
+    // seems to only have one ghost which is PB
     CGameCtnMediaClipPlayer@ GetPBClipPlayer(NGameGhostClips_SMgr@ Mgr) {
         if (!Safety::ShouldRun()) {
             return null;
