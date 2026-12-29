@@ -200,7 +200,7 @@ namespace Loops {
                     */
                     warn(Text::Format("cur == t: %.6f", t));
                 }
-                Playback::SetProgress(uint(t * 1000.0f));
+                Playback::SetProgressFloat(t);
                 Patches::noPauseStutter1.Start();
                 Patches::noPauseStutter2.Start();
 

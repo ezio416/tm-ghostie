@@ -109,4 +109,60 @@ namespace Playback {
             Danger::SetClipPlayerStartTime(ClipPlayer, start);
         }
     }
+
+    /*
+    avoids sub-ms precision loss with high framerate and slow playback speed
+    */
+    void SetProgressFloat(const float ghostTimeS) {
+        if (ghostTimeS < 0.0f) {
+            return;
+        }
+
+        const string funcName = "Playback::SetProgress";
+
+        const uint ghostTimeMs = uint(ghostTimeS * 1000.0f);
+
+        LogTrace(Text::Format("%.6f (", ghostTimeS) + Time::Format(ghostTimeMs) + ")", funcName);
+
+        if (true
+            and ghostTimeMs != uint(pauseAt)
+            and ghostTimeMs != lastProgress
+        ) {
+            LogDebug("new time: " + Time::Format(ghostTimeMs), funcName);
+        }
+
+        lastProgress = ghostTimeMs;
+
+        auto App = cast<CTrackMania>(GetApp());
+
+        g_lastSetStartTime = App.Network.PlaygroundClientScriptAPI.GameTime - ghostTimeMs;
+        cast<CSmArenaRulesMode>(App.PlaygroundScript).Ghosts_SetStartTime(g_lastSetStartTime);
+
+        Desync();
+
+        /*
+        we need to set some values in the clip players to fix small things like scrubbing forward
+        */
+
+        NGameGhostClips_SMgr@ Mgr = Danger::GetGhostClipsManager(App.GameScene);
+        if (Mgr is null) {
+            return;
+        }
+
+        const float start = float(g_lastSetStartTime) * 0.001f;
+
+        CGameCtnMediaClipPlayer@ ClipPlayer = Danger::GetMainClipPlayer(Mgr);
+        if (ClipPlayer !is null) {
+            Dev::SetOffset(ClipPlayer, 0x1b4, ghostTimeS);  // TODO move to Danger
+            Danger::SetClipPlayerCurrentTime(ClipPlayer, ghostTimeS);
+            Danger::SetClipPlayerStartTime(ClipPlayer, start);
+        }
+
+        @ClipPlayer = Danger::GetPBClipPlayer(Mgr);
+        if (ClipPlayer !is null) {
+            Dev::SetOffset(ClipPlayer, 0x1b4, ghostTimeS);  // TODO move to Danger
+            Danger::SetClipPlayerCurrentTime(ClipPlayer, ghostTimeS);
+            Danger::SetClipPlayerStartTime(ClipPlayer, start);
+        }
+    }
 }
