@@ -77,7 +77,7 @@ namespace Loops {
     }
 
     void LoopDesyncedGhosts() {
-        // const string funcName = "Loops::LoopDesyncedGhosts";
+        const string funcName = "Loops::LoopDesyncedGhosts";
 
         if (loopDesyncedGhosts) {
             return;
@@ -121,6 +121,7 @@ namespace Loops {
             const uint totalTimeMs = Ghost.GhostModel.RaceTime;
 
             if (currTimeMs + 10 >= totalTimeMs) {
+                LogTrace("end of playback, restarting", funcName);
                 Playback::Restart();
             }
         }
@@ -149,6 +150,7 @@ namespace Loops {
                 g_desync = false;
                 g_doSwitchTarget = false;
                 g_lastRequestedSpecId = MAX_UINT;
+                g_lastSpectatedLogin = "";
                 g_switchingTarget = false;
                 Playback::Play();
                 continue;

@@ -7,6 +7,7 @@ void RenderDebug() {
     UI::Text("g_doSwitchTarget: " + g_doSwitchTarget);
     UI::Text("g_lastRequestedSpecId: " + FormatHexUint(g_lastRequestedSpecId));
     UI::Text("g_lastSetStartTime: " + g_lastSetStartTime);
+    UI::Text("g_lastSpectatedLogin: " + g_lastSpectatedLogin);
     UI::Text("g_run: " + g_run);
     UI::Text("g_switchingTarget: " + g_switchingTarget);
     UI::Text("g_whenBlockedSetStartTime: " + g_whenBlockedSetStartTime);

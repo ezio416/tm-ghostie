@@ -19,6 +19,7 @@ bool   g_doSwitchTarget          = false;
 float  g_dt;
 uint   g_lastRequestedSpecId     = MAX_UINT;
 int    g_lastSetStartTime        = -1;
+string g_lastSpectatedLogin;
 bool   g_run                     = false;
 bool   g_switchingTarget         = false;
 uint64 g_whenBlockedSetStartTime = 0;
