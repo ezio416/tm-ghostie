@@ -228,7 +228,7 @@ namespace Patches {
 
             ptr = Dev::FindPattern(pattern);
             if (ptr == NULL) {
-                LogWarn("pattern not found: " + pattern, funcName);
+                LogError("pattern not found: " + pattern, funcName);
                 return;
             }
 
@@ -253,7 +253,7 @@ namespace Patches {
 
             const string existing = Read();
             if (existing != oldBytes) {
-                LogWarn(
+                LogWarning(
                     "unexpected bytes at " + Text::FormatPointer(ptr + offset)
                         + ", found " + existing + " instead of " + oldBytes,
                     funcName
@@ -262,7 +262,8 @@ namespace Patches {
             }
 
             Dev::Patch(ptr + offset, newBytes);
-            LogTrace(
+
+            LogDebug(
                 "patched bytes at " + Text::FormatPointer(ptr + offset) + " to " + newBytes + " (was " + existing + ")",
                 funcName
             );
@@ -282,7 +283,7 @@ namespace Patches {
 
             const string existing = Dev::Read(ptr + offset, (newBytes.Trim().Length + 1) / 3);
             if (existing != newBytes) {
-                LogWarn(
+                LogWarning(
                     "unexpected bytes at " + Text::FormatPointer(ptr + offset)
                         + ", found " + existing + " instead of " + newBytes,
                     funcName
@@ -291,7 +292,8 @@ namespace Patches {
             }
 
             Dev::Patch(ptr + offset, oldBytes);
-            LogTrace(
+
+            LogDebug(
                 "patched bytes at " + Text::FormatPointer(ptr + offset)
                     + " back to " + oldBytes + " (was " + existing + ")",
                 funcName
@@ -305,6 +307,6 @@ namespace Patches {
             patches[i].Stop();
         }
 
-        LogTrace("done", "Patches::Stop");
+        LogDebug("done", "Patches::Stop");
     }
 }

@@ -40,7 +40,7 @@ namespace Sounds {
                 ) {
                     sound.VolumedB = value;
 
-                    LogTrace("setting volume of " + name + " to " + value, "Sounds::Sound::set_volume");
+                    LogDebug("setting volume of " + name + " to " + value, "Sounds::Sound::set_volume");
                 }
             }
         }
@@ -81,38 +81,41 @@ namespace Sounds {
 
             @File = Fids::GetGame(SOUND_PATHS[i]);
             if (File is null) {
-                LogWarn("sound not found: " + name, funcName);
+                LogError("sound not found: " + name, funcName);
                 return false;
             }
 
             @PlugSound = cast<CPlugSound>(Fids::Preload(File));
             if (PlugSound is null) {
-                LogWarn("sound failed to load: " + name, funcName);
+                LogError("sound failed to load: " + name, funcName);
                 return false;
             }
 
             sounds.InsertLast(Sound(PlugSound, name));
 
-            LogTrace("loaded sound: " + name, funcName);
+            LogDebug("loaded sound: " + name, funcName);
         }
 
-        LogTrace("done", funcName);
+        LogDebug("done", funcName);
         return true;
     }
 
     void MuteAll() {
+        LogDebug("", "Sounds::MuteAll");
         for (uint i = sounds.Length; i --> 0;) {
             sounds[i].Mute();
         }
     }
 
     void RestoreAll() {
+        LogDebug("", "Sounds::RestoreAll");
         for (uint i = sounds.Length; i --> 0;) {
             sounds[i].Restore();
         }
     }
 
     void SetVolumes(const float volume) {
+        LogDebug(tostring(volume), "Sounds::SetVolumes");
         for (uint i = sounds.Length; i --> 0;) {
             sounds[i].volume = sounds[i].defaultVolume + volume;
         }

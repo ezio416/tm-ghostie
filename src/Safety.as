@@ -36,7 +36,7 @@ namespace Safety {
     bool GetVersionCompatAsync() {
         const string funcName = "Safety::GetVersionCompatAsync";
 
-        LogTrace("starting", funcName);
+        LogInfo("starting", funcName);
 
         for (uint i = 5; i --> 0;) {
             Net::HttpRequest@ req = Net::HttpGet(VERSION_COMPAT_URL);
@@ -46,8 +46,8 @@ namespace Safety {
 
             const int code = req.ResponseCode();
             if (code != 200) {
-                LogWarn("bad response (" + code + "): " + req.String(), funcName);
-                LogWarn("retrying in a second...", funcName);
+                LogWarning("bad response (" + code + "): " + req.String(), funcName);
+                LogWarning("retrying in a second...", funcName);
                 sleep(1000);
                 continue;
             }
@@ -58,7 +58,7 @@ namespace Safety {
             } catch {
                 LogError(getExceptionInfo(), funcName);
                 LogError("response: " + req.String(), funcName);
-                LogWarn("retrying in a second...", funcName);
+                LogError("retrying in a second...", funcName);
                 sleep(1000);
                 continue;
             }
@@ -67,7 +67,7 @@ namespace Safety {
                 or response.GetType() != Json::Type::Object
                 or response[gameVersion].GetType() != Json::Type::Object
             ) {
-                LogWarn("GetVersionCompatAsync: unrecognized game version: " + gameVersion, funcName);
+                LogWarning("GetVersionCompatAsync: unrecognized game version: " + gameVersion, funcName);
                 return false;
             }
 
@@ -75,11 +75,11 @@ namespace Safety {
                 or response[gameVersion][PLUGIN_META.Version].GetType() != Json::Type::Boolean
                 or !bool(response[gameVersion][PLUGIN_META.Version])
             ) {
-                LogWarn("GetVersionCompatAsync: outdated plugin version: " + PLUGIN_META.Version, funcName);
+                LogWarning("GetVersionCompatAsync: outdated plugin version: " + PLUGIN_META.Version, funcName);
                 return false;
             }
 
-            LogTrace("plugin version " + PLUGIN_META.Version + " still works on game version " + gameVersion, funcName);
+            LogInfo("plugin version " + PLUGIN_META.Version + " still works on game version " + gameVersion, funcName);
             safe = true;
             return true;
         }

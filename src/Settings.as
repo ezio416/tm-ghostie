@@ -10,8 +10,18 @@ bool S_HideWithOP = false;
 [Setting category="General" name="Soften car and wind sounds while paused or scrubbing"]
 bool S_SoftenSoundsPaused = true;
 
-[Setting category="General" name="Softer volume" min=-100.0f max=0.0f]
+[Setting category="General" name="Softer volume" min=-100.0f max=0.0f enableif="S_SoftenSoundsPaused"]
 float S_SofterVolume = -20.0f;
+
+enum LogLevel {
+    Error,
+    Warning,
+    Info,
+    Debug
+}
+
+[Setting category="General" name="Log level" description="'Debug' adds more info to all other logs as well. Don't enable unless asked!"]
+LogLevel S_LogLevel = LogLevel::Info;
 
 [Setting category="General" name="Show debug window"]
 bool S_Debug = false;
@@ -19,7 +29,6 @@ bool S_Debug = false;
 
 [Setting hidden]
 string S_OverrideVersion;
-
 
 // [SettingsTab name="Safety" icon="ExclamationTriangle" order=0]
 // void SettingsTab_Safety() {

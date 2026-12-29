@@ -31,7 +31,7 @@ namespace Loops {
     }
 
     void HideFade() {
-        // const string funcName = "Loops::HideFade";
+        const string funcName = "Loops::HideFade";
 
         if (hideFade) {
             return;
@@ -67,6 +67,7 @@ namespace Loops {
                     );
                     if (quad !is null) {
                         quad.Size = vec2();
+                        LogDebug("hidden at layer index " + i, funcName);
                     }
                 }
             }
@@ -123,17 +124,17 @@ namespace Loops {
 
             /*
             use 9 here because we set max scrubber time to be totalTimeMs - 10
-            this allows pausing at the end of the scrubber
+            this allows pausing at the end of the scrubber (usually)
             */
             if (currTimeMs + 9 >= totalTimeMs) {
-                LogTrace("end of playback, restarting", funcName);
+                LogDebug("end of playback, restarting", funcName);
                 Playback::Restart();
             }
         }
     }
 
     void SetGhostsStartTime() {
-        // const string funcName = "Loops::SetGhostsStartTime";
+        const string funcName = "Loops::SetGhostsStartTime";
 
         if (setGhostsStartTime) {
             return;
@@ -181,6 +182,7 @@ namespace Loops {
             */
 
             if (g_doSwitchTarget) {
+                LogDebug("switching target", funcName);
                 g_doSwitchTarget = false;
                 g_switchingTarget = true;
                 Patches::noPauseStutter1.Stop();
@@ -190,12 +192,13 @@ namespace Loops {
                 g_switchingTarget = false;
                 Patches::noPauseStutter1.Start();
                 Patches::noPauseStutter2.Start();
+                LogDebug("done switching target", funcName);
             }
         }
     }
 
     void SetPhysicsTime() {
-        // const string funcName = "Loops::SetPhysicsTime";
+        const string funcName = "Loops::SetPhysicsTime";
 
         if (setPhysicsTime) {
             return;
@@ -216,11 +219,13 @@ namespace Loops {
             }
 
             if (Playback::pauseAt != -1) {
+                LogDebug("pauseAt: " + Time::Format(Playback::pauseAt), funcName);
                 Danger::SetPhysicsTime(App.GameScene, Playback::pauseAt);
                 continue;
             }
 
             if (Playback::scrubAt != -1) {
+                LogDebug("scrubAt: " + Time::Format(Playback::scrubAt), funcName);
                 Danger::SetPhysicsTime(App.GameScene, Playback::scrubAt);
                 continue;
             }
@@ -235,7 +240,9 @@ namespace Loops {
                 continue;
             }
 
-            Danger::SetPhysicsTime(App.GameScene, uint(Danger::GetClipPlayerCurrentTime(ClipPlayer) * 1000.0f));
+            const uint time = uint(Danger::GetClipPlayerCurrentTime(ClipPlayer) * 1000.0f);
+            LogDebug("clip player: " + Time::Format(time), funcName);
+            Danger::SetPhysicsTime(App.GameScene, time);
         }
     }
 
@@ -246,6 +253,7 @@ namespace Loops {
         startnew(Loops::SetGhostsStartTime);
         startnew(Loops::SetPhysicsTime);
         startnew(Loops::WheelInteractionsPatch);
+        LogDebug("done", "Loops::Start");
     }
 
     void WheelInteractionsPatch() {

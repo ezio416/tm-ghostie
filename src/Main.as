@@ -53,7 +53,11 @@ void OnSettingsChanged() {
 
 void Render() {
     if (S_Debug) {
-        if (UI::Begin(PLUGIN_TITLE + " (debug)###debug-" + PLUGIN_META.ID, S_Debug)) {
+        if (UI::Begin(
+            PLUGIN_TITLE + " (debug)###debug-" + PLUGIN_META.ID,
+            S_Debug,
+            UI::GetDefaultWindowFlags() | UI::WindowFlags::NoFocusOnAppearing
+        )) {
             RenderDebug();
         }
         UI::End();

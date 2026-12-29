@@ -55,7 +55,7 @@ namespace Events {
 
                 Dev::Write(cavePtr + JMP, newRelOffset);
 
-                LogTrace(
+                LogDebug(
                     "fixed relative offset for " + func + " (cave at " + Text::FormatPointer(cavePtr)
                         + ", intended jump location is " + (Text::FormatPointer(funcPtr)) + ")",
                     funcName
@@ -76,7 +76,7 @@ namespace Events {
 
                 Dev::Write(cavePtr + JMP, oldRelOffset);
 
-                LogTrace("restored relative offset for " + func, funcName);
+                LogDebug("restored relative offset for " + func, funcName);
                 funcHookActive = false;
                 return Hook::Stop();
             }
@@ -115,7 +115,7 @@ namespace Events {
 
                 ptr = Dev::FindPattern(pattern);
                 if (ptr == NULL) {
-                    LogWarn("pattern not found: " + pattern, funcName);
+                    LogError("pattern not found: " + pattern, funcName);
                     return;
                 }
 
@@ -154,7 +154,7 @@ namespace Events {
 
                 const string existing = Read();
                 if (existing != oldBytes) {
-                    LogWarn(
+                    LogWarning(
                         "unexpected bytes at " + Text::FormatPointer(ptr + offset)
                             + ", found " + existing + " instead of " + oldBytes,
                         funcName
@@ -166,7 +166,7 @@ namespace Events {
                     @hook = Dev::Hook(ptr + offset, padding, func);
                     cavePtr = ptr + offset + JMP + JMP_OFF + Dev::ReadInt32(ptr + offset + JMP);
                     active = true;
-                    LogTrace("hooked " + func + " at " + Text::FormatPointer(ptr + offset), funcName);
+                    LogDebug("hooked " + func + " at " + Text::FormatPointer(ptr + offset), funcName);
                     return true;
                 } catch {
                     LogError(getExceptionInfo(), funcName);
@@ -192,7 +192,7 @@ namespace Events {
 
                 const uint64 existing = ptr + offset + JMP + JMP_OFF + Dev::ReadInt32(ptr + offset + JMP);
                 if (existing != cavePtr) {
-                    LogWarn(
+                    LogWarning(
                         "unexpected pointer at " + Text::FormatPointer(ptr + offset)
                             + ", found " + Text::FormatPointer(existing)
                             + " instead of " + Text::FormatPointer(cavePtr),
@@ -204,7 +204,7 @@ namespace Events {
                 @hook = null;
                 cavePtr = NULL;
                 active = false;
-                LogTrace("unhooked " + func + " from " + Text::FormatPointer(ptr + offset), funcName);
+                LogDebug("unhooked " + func + " from " + Text::FormatPointer(ptr + offset), funcName);
                 return true;
             }
         }
@@ -214,7 +214,7 @@ namespace Events {
                 hooks[i].Stop();
             }
 
-            LogTrace("done", "Events::Hooks::Stop");
+            LogDebug("done", "Events::Hooks::Stop");
         }
 
         void _UpdateGPSClipTime(CGameCtnMediaClipPlayer@ rbx) {
@@ -264,8 +264,8 @@ namespace Events {
 
                 try {
                     Dev::InterceptProc(cls, proc, func);
+                    LogDebug(cls + "::" + proc, funcName);
                     active = true;
-                    LogTrace(cls + "::" + proc, funcName);
                     return true;
                 } catch {
                     LogError(cls + "::" + proc + ": " + getExceptionInfo(), funcName);
@@ -287,8 +287,8 @@ namespace Events {
 
                 try {
                     Dev::ResetInterceptProc(cls, proc, func);
+                    LogDebug(cls + "::" + proc, funcName);
                     active = false;
-                    LogTrace(cls + "::" + proc, funcName);
                 } catch {
                     LogError(cls + "::" + proc + ": " + getExceptionInfo(), funcName);
                 }
@@ -299,7 +299,7 @@ namespace Events {
             const string funcName = "Events::Intercepts::Start";
 
             if (!g_run) {
-                LogWarn("plugin is not running", funcName);
+                LogWarning("plugin is not running", funcName);
                 return;
             }
 
@@ -311,7 +311,7 @@ namespace Events {
                 }
             }
 
-            LogTrace("done", funcName);
+            LogDebug("done", funcName);
         }
 
         void Stop() {
@@ -319,7 +319,7 @@ namespace Events {
                 intercepts[i].Stop();
             }
 
-            LogTrace("done", "Events::Intercepts::Stop");
+            LogDebug("done", "Events::Intercepts::Stop");
         }
 
         bool _CloseInGameMenu(CMwStack&in stack, CMwNod@) {
@@ -378,12 +378,12 @@ namespace Events {
         }
 
         string EventToString(MLHook::PendingEvent@ event) {
-            string ret = "event (\\$aaf" + event.type + "\\$g) with data <";
+            string ret = "event (" + event.type + ") with data <";
             for (uint i = 0; i < event.data.Length; i++) {
                 if (i > 0) {
                     ret += ", ";
                 }
-                ret += "\\$aaf" + event.data[i] + "\\$g";
+                ret += event.data[i];
             }
             return ret + ">";
         }
@@ -392,7 +392,7 @@ namespace Events {
             const string funcName = "Events::ML::Start";
 
             if (!g_run) {
-                LogWarn("plugin is not running", funcName);
+                LogWarning("plugin is not running", funcName);
                 return;
             }
 
@@ -400,45 +400,45 @@ namespace Events {
                 MLHook::RegisterMLHook(hooks[i], hooks[i].type, true);
             }
 
-            LogTrace("done", funcName);
+            LogDebug("done", funcName);
         }
 
         void Stop() {
             MLHook::UnregisterMLHooksAndRemoveInjectedML();
 
-            LogTrace("done", "Events::ML::Stop");
+            LogDebug("done", "Events::ML::Stop");
         }
     }
 
     namespace Triggers {
         void OnBackToMainMenu() {
             const string funcName = "Events::Triggers::OnBackToMainMenu";
-            LogPrint("", funcName);
+            LogDebug("", funcName);
             // TODO OnBackToMainMenu
         }
 
         void OnCloseInGameMenu() {
             const string funcName = "Events::Triggers::OnCloseInGameMenu";
-            LogPrint("", funcName);
+            LogDebug("", funcName);
             // TODO OnCloseInGameMenu
         }
 
         bool OnGhostsSetStartTime(const int time) {
             if (time == g_lastSetStartTime) {
-                return true;
+                return true;  // always let ourselves through
             }
 
             const string funcName = "Events::Triggers::OnGhostsSetStartTime";
+
+            LogDebug(tostring(time), funcName);
 
             if (true
                 and Playback::pauseAt == -1
                 and g_desync
                 and time != -1
             ) {
-                LogWarn("blocking " + time + " (desynced)", funcName);
-
+                LogInfo("blocking " + time + " (desynced)", funcName);
                 g_whenBlockedSetStartTime = Time::Now;
-
                 return false;
             }
 
@@ -446,60 +446,49 @@ namespace Events {
                 and g_clickedRecordSpectate
                 and time != -1
             ) {
-                LogWarn("blocking " + time + " (switching ghost)", funcName);
-
+                LogInfo("blocking " + time + " (switching ghost)", funcName);
                 g_whenBlockedSetStartTime = Time::Now;
-
                 return false;
             }
 
-            if (false
-                or Playback::pauseAt == -1
-                or time == -1
+            if (true
+                and Playback::pauseAt != -1
+                and time != -1
             ) {
-                return true;
+                LogInfo("blocking " + time, funcName);
+                g_whenBlockedSetStartTime = Time::Now;
+                return false;
             }
 
-            LogWarn("blocking " + time, funcName);
-
-            g_whenBlockedSetStartTime = Time::Now;
-
-            // auto App = cast<CTrackMania>(GetApp());
-
-            // if (true
-            //     and App.CurrentPlayground !is null
-            //     and App.CurrentPlayground.UIConfigs.Length > 0
-            //     and App.CurrentPlayground.UIConfigs[0] !is null
-            // ) {
-            //     App.CurrentPlayground.UIConfigs[0].Spectator_SetForcedTarget_Ghost(MwId(g_lastRequestedSpecId));
-            // }
-
-            return false;
+            return true;
         }
 
         void OnRecordSpectate(MLHook::PendingEvent@ event) {
             const string funcName = "Events::Triggers::OnRecordSpectate";
-            LogPrint(ML::EventToString(event), funcName);
+            LogDebug(ML::EventToString(event), funcName);
             g_clickedRecordSpectate = true;
         }
 
         void OnRecordToggleGhost(MLHook::PendingEvent@ event) {
-            // const string funcName = "Events::Triggers::OnRecordToggleGhost";
-            // LogPrint(ML::EventToString(event), funcName);
+            const string funcName = "Events::Triggers::OnRecordToggleGhost";
+            LogDebug(ML::EventToString(event), funcName);
             // TODO OnRecordToggleGhost
             // actually this might not be needed?
         }
 
         void OnRecordUpdatePBGhostVisibility(MLHook::PendingEvent@ event) {
-            // const string funcName = "Events::Triggers::OnRecordUpdatePBGhostVisibility";
-            // LogPrint(ML::EventToString(event), funcName);
+            const string funcName = "Events::Triggers::OnRecordUpdatePBGhostVisibility";
+            LogDebug(ML::EventToString(event), funcName);
             // TODO OnRecordUpdatePBGhostVisibility
             // actually this might not be needed?
         }
 
-        bool OnSpectatorSetForcedTargetGhost() {
+        bool OnSpectatorSetForcedTargetGhost(const bool event = true) {
             const string funcName = "Events::Triggers::OnSpectatorSetForcedTargetGhost";
-            // LogTrace("", funcName);
+
+            if (event) {
+                LogDebug("", funcName);
+            }
 
             NGameGhostClips_SMgr@ Mgr = Danger::GetGhostClipsManager(GetApp().GameScene);
             if (Mgr is null) {
@@ -514,7 +503,7 @@ namespace Events {
 
                     if (g_lastSpectatedLogin != login) {
                         g_lastSpectatedLogin = login;
-                        LogTrace("now spectating: " + login, funcName);
+                        LogInfo("now spectating: " + login, funcName);
                     }
                 }
             }
@@ -525,7 +514,9 @@ namespace Events {
                 and g_whenBlockedSetStartTime + 25 >= Time::Now
                 and SpectatingGhost()
             ) {
-                LogWarn("blocking (blocked start time)", funcName);
+                if (event) {
+                    LogInfo("blocking (blocked start time)", funcName);
+                }
                 return false;
             }
 
@@ -540,7 +531,7 @@ namespace Events {
 
         void OnUpdateGPSClipTime(CGameCtnMediaClipPlayer@ ClipPlayer) {
             const string funcName = "Events::Triggers::OnUpdateGPSClipTime";
-            LogPrint(ClipPlayer.IdName, funcName);
+            LogDebug(ClipPlayer.IdName, funcName);
             // TODO OnUpdateGPSClipTime
         }
     }

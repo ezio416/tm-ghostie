@@ -20,21 +20,24 @@ namespace Playback {
         }
 
         pauseAt = App.Network.PlaygroundClientScriptAPI.GameTime - Danger::GetGhostsStartTime(Playground.Arena.Rules);
-        LogTrace(Time::Format(pauseAt), "Playback::Pause");
+        LogInfo(Time::Format(pauseAt), "Playback::Pause");
         Patches::noPauseStutter1.Start();
         Patches::noPauseStutter2.Start();
         Desync();
     }
 
     void Play() {
-        pauseAt = -1;
-        // LogTrace("", "Playback::Play");
+        if (pauseAt != -1) {
+            LogInfo(Time::Format(pauseAt), "Playback::Play");
+            pauseAt = -1;
+        }
+
         Patches::noPauseStutter1.Stop();
         Patches::noPauseStutter2.Stop();
     }
 
     void Restart() {
-        LogTrace("", "Playback::Restart");
+        LogInfo("", "Playback::Restart");
 
         if (pauseAt != -1) {
             newPauseAt = MIN_PROGRESS;
@@ -48,11 +51,13 @@ namespace Playback {
             return;
         }
 
+        const string funcName = "Playback::SetProgress";
+
         if (true
             and ghostTimeMs != uint(pauseAt)
             and ghostTimeMs != lastProgress
         ) {
-            LogTrace("new time: " + Time::Format(ghostTimeMs), "Playback::SetProgress");
+            LogDebug("new time: " + Time::Format(ghostTimeMs), funcName);
         }
 
         lastProgress = ghostTimeMs;

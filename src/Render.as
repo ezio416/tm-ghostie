@@ -143,6 +143,8 @@ void RenderDebug() {
 }
 
 void RenderScrubber() {
+    const string funcName = "RenderScrubber";
+
     auto App = cast<CTrackMania>(GetApp());
 
     auto Mgr = Danger::GetGhostClipsManager(App.GameScene);
@@ -159,15 +161,19 @@ void RenderScrubber() {
     }
 
     if (g_lastRequestedSpecId == MAX_UINT) {
-        if (true
-            and App.CurrentPlayground !is null
-            and App.CurrentPlayground.UIConfigs.Length > 0
-            and App.CurrentPlayground.UIConfigs[0] !is null
+        LogWarning("did you reload or install Ghostie while watching a ghost?", funcName);
+
+        if (false
+            or App.CurrentPlayground is null
+            or App.CurrentPlayground.UIConfigs.Length == 0
+            or App.CurrentPlayground.UIConfigs[0] is null
         ) {
-            g_lastRequestedSpecId = Danger::GetSpectatingGhostInstanceId(App.CurrentPlayground.UIConfigs[0]);
-        } else {
             return;
         }
+
+        g_lastRequestedSpecId = Danger::GetSpectatingGhostInstanceId(App.CurrentPlayground.UIConfigs[0]);
+        LogInfo("found spectating ghost instance id: " + FormatHexUint(g_lastRequestedSpecId), funcName);
+        Events::Triggers::OnSpectatorSetForcedTargetGhost(false);  // only used to get the login
     }
 
     auto Ghost = Danger::GetGhostFromInstanceId(Mgr, g_lastRequestedSpecId);
@@ -228,12 +234,27 @@ void RenderScrubber() {
 }
 
 void WatchMouseDownAsync() {
+    const string funcName = "WatchMouseDownAsync";
+
+    LogInfo("scrubbing", funcName);
+
     Patches::noPauseStutter1.Start();
     Patches::noPauseStutter2.Start();
 
-    while (UI::IsMouseDown()) {
+    bool spec;
+
+    while (true
+        and UI::IsMouseDown()
+        and (spec = SpectatingGhost())
+    ) {
         yield();
     }
+
+    if (!spec) {
+        return;
+    }
+
+    LogInfo("scrubbed to " + Time::Format(Playback::scrubAt), funcName);
 
     Playback::SetProgress(Playback::scrubAt);
     Playback::scrubAt = -1;

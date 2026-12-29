@@ -1,4 +1,8 @@
 void Cleanup() {
+    const string funcName = "Cleanup";
+
+    LogInfo("", funcName);
+
     Events::Hooks::Stop();
     Events::Intercepts::Stop();
     Events::ML::Stop();
@@ -6,6 +10,16 @@ void Cleanup() {
     Patches::Stop();
 
     Sounds::RestoreAll();
+
+    LogInfo("done", funcName);
+}
+
+string DebugTimestamp() {
+    if (S_LogLevel < LogLevel::Debug) {
+        return "";
+    }
+
+    return "[n" + Time::Now + " f" + Time::FrameCount + "] ";
 }
 
 void Desync() {
@@ -14,7 +28,7 @@ void Desync() {
     }
 
     g_desync = true;
-    LogTrace("Ghostie is now controlling ghost playback", "Desync");
+    LogInfo("Ghostie is now controlling ghost playback", "Desync");
 }
 
 string FormatHexUint(const uint u) {
@@ -22,7 +36,9 @@ string FormatHexUint(const uint u) {
 }
 
 void InitAsync() {
-    // const string funcName = "InitAsync";
+    const string funcName = "InitAsync";
+
+    LogInfo("", funcName);
 
     Safety::Reset();
     Safety::CheckAsync();
@@ -47,22 +63,30 @@ void InitAsync() {
     Events::Intercepts::Start();
     Events::ML::Start();
     Loops::Start();
+
+    LogInfo("done", funcName);
+}
+
+void LogDebug(const string&in msg, const string&in funcName = "") {
+    if (S_LogLevel >= LogLevel::Debug) {
+        trace("[d] " + DebugTimestamp() + (funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg);
+    }
 }
 
 void LogError(const string&in msg, const string&in funcName = "") {
-    error((funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg);
+    error("[e] " + DebugTimestamp() + (funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg);
 }
 
-void LogPrint(const string&in msg, const string&in funcName = "") {
-    print((funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg);
+void LogInfo(const string&in msg, const string&in funcName = "") {
+    if (S_LogLevel >= LogLevel::Info) {
+        print("[i] " + DebugTimestamp() + (funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg);
+    }
 }
 
-void LogTrace(const string&in msg, const string&in funcName = "") {
-    trace((funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg);
-}
-
-void LogWarn(const string&in msg, const string&in funcName = "") {
-    warn((funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg);
+void LogWarning(const string&in msg, const string&in funcName = "") {
+    if (S_LogLevel >= LogLevel::Warning) {
+        warn("[w] " + DebugTimestamp() + (funcName.Length == 0 ? "" : "[" + funcName + "] ") + msg);
+    }
 }
 
 bool SpectatingGhost() {
