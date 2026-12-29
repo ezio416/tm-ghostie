@@ -1,5 +1,10 @@
 namespace Playback {
-    int pauseAt = -1;
+    const uint MIN_PROGRESS = 10;  // below this and the game acts weird
+
+    uint lastProgress = MAX_UINT;
+    int  newPauseAt   = -1;
+    int  pauseAt      = -1;
+    int  scrubAt      = -1;
 
     void Pause() {
         auto App = cast<CTrackMania>(GetApp());
@@ -30,40 +35,53 @@ namespace Playback {
 
     void Restart() {
         LogTrace("", "Playback::Restart");
+
+        if (pauseAt != -1) {
+            newPauseAt = MIN_PROGRESS;
+        } else {
+            SetProgress(MIN_PROGRESS);
+        }
     }
 
-    void SetProgress(const uint progress) {
-        startnew(SetProgressAsync, progress);
-    }
+    void SetProgress(const uint ghostTimeMs) {
+        if (ghostTimeMs == MAX_UINT) {
+            return;
+        }
 
-    void SetProgressAsync(uint64 progress) {
-        const string funcName = "Playback::SetProgressAsync";
-        const int oldPauseAt = pauseAt;
+        if (true
+            and ghostTimeMs != pauseAt
+            and ghostTimeMs != lastProgress
+        ) {
+            LogTrace("new time: " + Time::Format(ghostTimeMs), "Playback::SetProgress");
+        }
+
+        lastProgress = ghostTimeMs;
 
         auto App = cast<CTrackMania>(GetApp());
 
-        g_lastSetStartTime = App.Network.PlaygroundClientScriptAPI.GameTime - progress;
+        g_lastSetStartTime = App.Network.PlaygroundClientScriptAPI.GameTime - ghostTimeMs;
         cast<CSmArenaRulesMode>(App.PlaygroundScript).Ghosts_SetStartTime(g_lastSetStartTime);
 
-        if (true
-            and App.CurrentPlayground !is null
-            and App.CurrentPlayground.UIConfigs.Length > 0
-            and App.CurrentPlayground.UIConfigs[0] !is null
-        ) {
-            App.CurrentPlayground.UIConfigs[0].Spectator_SetForcedTarget_Ghost(MwId(g_lastRequestedSpecId));
+        Desync();
+
+        NGameGhostClips_SMgr@ Mgr = Danger::GetGhostClipsManager(App.GameScene);
+        if (Mgr is null) {
+            return;
         }
 
-        LogTrace(Time::Format(pauseAt), funcName);
-        Patches::noPauseStutter1.Start();
-        Patches::noPauseStutter2.Start();
-        g_desync = true;
-        pauseAt = -1;
-        yield();
-        if (oldPauseAt == -1) {
-            Patches::noPauseStutter1.Stop();
-            Patches::noPauseStutter2.Stop();
-        } else {
-            Pause();
+        const float current = float(ghostTimeMs) * 0.001f;
+        const float start = float(g_lastSetStartTime) * 0.001f;
+
+        CGameCtnMediaClipPlayer@ ClipPlayer = Danger::GetMainClipPlayer(Mgr);
+        if (ClipPlayer !is null) {
+            Danger::SetClipPlayerCurrentTime(ClipPlayer, current);
+            Danger::SetClipPlayerStartTime(ClipPlayer, start);
+        }
+
+        @ClipPlayer = Danger::GetPBClipPlayer(Mgr);
+        if (ClipPlayer !is null) {
+            Danger::SetClipPlayerCurrentTime(ClipPlayer, current);
+            Danger::SetClipPlayerStartTime(ClipPlayer, start);
         }
     }
 }

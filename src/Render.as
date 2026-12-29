@@ -11,6 +11,8 @@ void RenderDebug() {
     UI::Text("g_switchingTarget: " + g_switchingTarget);
     UI::Text("g_whenBlockedSetStartTime: " + g_whenBlockedSetStartTime);
     UI::Text("Playback::pauseAt: " + Playback::pauseAt + " (" + Time::Format(Playback::pauseAt) + ")");
+    UI::Text("Playback::newPauseAt: " + Playback::newPauseAt + " (" + Time::Format(Playback::newPauseAt) + ")");
+    UI::Text("Playback::scrubAt: " + Playback::scrubAt + " (" + Time::Format(Playback::scrubAt) + ")");
     UI::Text("Events::Hooks::updateGPSClipTime.ptr: " + Text::FormatPointer(Events::Hooks::updateGPSClipTime.ptr));
     UI::Text("Events::Hooks::updateGPSClipTime.cavePtr: " + Text::FormatPointer(Events::Hooks::updateGPSClipTime.cavePtr));
     UI::Text("Events::Hooks::updateGPSClipTime.oldBytes: " + Events::Hooks::updateGPSClipTime.oldBytes);
@@ -140,6 +142,30 @@ void RenderDebug() {
 }
 
 void RenderScrubber() {
+    auto App = cast<CTrackMania>(GetApp());
+
+    auto Mgr = Danger::GetGhostClipsManager(App.GameScene);
+    if (Mgr is null) {
+        UI::Text("\\$f00missing manager");
+        return;
+    }
+
+    auto MainClipPlayer = Danger::GetMainClipPlayer(Mgr);
+    auto ClipPlayer = MainClipPlayer !is null ? MainClipPlayer : Danger::GetPBClipPlayer(Mgr);
+    if (ClipPlayer is null) {
+        UI::Text("\\$f00missing player");
+        return;
+    }
+
+    auto Ghost = Danger::GetGhostFromInstanceId(Mgr, g_lastRequestedSpecId);
+    if (false
+        or Ghost is null
+        or Ghost.GhostModel is null
+    ) {
+        UI::Text("\\$f00missing ghost (did you install or reload Ghostie while spectating a ghost? don't do that)");
+        return;
+    }
+
     if (Playback::pauseAt == -1) {
         if (UI::Button(Icons::Pause + " Pause")) {
             Playback::Pause();
@@ -153,6 +179,57 @@ void RenderScrubber() {
             if (S_SoftenSoundsPaused) {
                 Sounds::RestoreAll();
             }
+        }
+    }
+
+    UI::SameLine();
+    if (UI::Button(Icons::Refresh + " Restart")) {
+        Playback::Restart();
+    }
+
+    const uint currTimeMs = uint(Danger::GetClipPlayerCurrentTime(ClipPlayer) * 1000.0f);
+    const uint totalTimeMs = Ghost.GhostModel.RaceTime;
+
+    const uint new = UI::SliderUint(
+        "##scrubber",
+        currTimeMs,
+        Playback::MIN_PROGRESS,
+        totalTimeMs,
+        Time::Format(currTimeMs) + " / " + Time::Format(totalTimeMs)
+    );
+
+    if (UI::IsItemClicked()) {
+        startnew(WatchMouseDownAsync);
+    }
+
+    if (new != currTimeMs) {
+        Playback::SetProgress(new);
+        Playback::scrubAt = new;
+        if (S_SoftenSoundsPaused) {
+            Sounds::SetVolumes(S_SofterVolume);
+        }
+        if (Playback::pauseAt != -1) {
+            Playback::newPauseAt = new;
+        }
+    }
+}
+
+void WatchMouseDownAsync() {
+    Patches::noPauseStutter1.Start();
+    Patches::noPauseStutter2.Start();
+
+    while (UI::IsMouseDown()) {
+        yield();
+    }
+
+    Playback::SetProgress(Playback::scrubAt);
+    Playback::scrubAt = -1;
+
+    if (Playback::pauseAt == -1) {
+        Patches::noPauseStutter1.Stop();
+        Patches::noPauseStutter2.Stop();
+        if (S_SoftenSoundsPaused) {
+            Sounds::RestoreAll();
         }
     }
 }

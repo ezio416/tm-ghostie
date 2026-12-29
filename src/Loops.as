@@ -154,8 +154,23 @@ namespace Loops {
                 continue;
             }
 
-            if (Playback::pauseAt == -1) {
+            if (true
+                and Playback::pauseAt == -1
+                and Playback::newPauseAt == -1
+                and Playback::scrubAt == -1
+            ) {
                 continue;
+            }
+
+            if (Playback::newPauseAt != -1) {
+                Playback::SetProgress(Playback::newPauseAt);
+                Playback::pauseAt = Playback::newPauseAt;
+                Playback::newPauseAt = -1;
+            } else if (Playback::scrubAt != -1) {
+                Playback::SetProgress(Playback::scrubAt);
+                // Playback::scrubAt = -1;
+            } else {
+                Playback::SetProgress(Playback::pauseAt);
             }
 
             /*
