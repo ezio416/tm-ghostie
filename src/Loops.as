@@ -211,24 +211,34 @@ namespace Loops {
         while (true) {
             yield();
 
-            if (!SpectatingGhost()) {
+            if (false
+                or App.GameScene is null
+                or !SpectatingGhost()
+            ) {
                 continue;
             }
 
-            try {
-                Danger::SetPhysicsTime(
-                    App.GameScene,
-                    Playback::pauseAt != -1
-                        ? Playback::pauseAt
-                        : Playback::scrubAt != -1
-                            ? Playback::scrubAt
-                            : uint(Danger::GetClipPlayerCurrentTime(
-                                Danger::GetMainClipPlayer(
-                                    Danger::GetGhostClipsManager(App.GameScene)
-                                )
-                            ) * 1000.0f)
-                );
-            } catch { }
+            if (Playback::pauseAt != -1) {
+                Danger::SetPhysicsTime(App.GameScene, Playback::pauseAt);
+                continue;
+            }
+
+            if (Playback::scrubAt != -1) {
+                Danger::SetPhysicsTime(App.GameScene, Playback::scrubAt);
+                continue;
+            }
+
+            NGameGhostClips_SMgr@ Mgr = Danger::GetGhostClipsManager(App.GameScene);
+            if (Mgr is null) {
+                continue;
+            }
+
+            CGameCtnMediaClipPlayer@ ClipPlayer = Danger::GetMainClipPlayer(Mgr);
+            if (ClipPlayer is null) {
+                continue;
+            }
+
+            Danger::SetPhysicsTime(App.GameScene, uint(Danger::GetClipPlayerCurrentTime(ClipPlayer) * 1000.0f));
         }
     }
 
