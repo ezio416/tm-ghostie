@@ -1,5 +1,6 @@
 namespace Sounds {
-    const string[] SOUND_PATHS = {  // should be all of them, but it's easy to add more here
+    const string CARSPORT_PATH = "GameData/Vehicles/Cars/CarSport/Audio";
+    const string[] SOUND_PATHS = {
         "GameData/Stadium/Media/Audio/MicWind.Sound.Gbx",
         "GameData/Vehicles/Cars/CommonMedia/Audio/BodyVibrations.Sound.Gbx",  // quiet but audible clicks
         "GameData/Vehicles/Cars/CarDesert/Audio/EngineDesert.SoundEngine.Gbx",
@@ -18,6 +19,7 @@ namespace Sounds {
     };
 
     Sound@[] sounds;
+    Sound@   temporaryEngineSound;
 
     class Sound {
         string      name;
@@ -102,22 +104,37 @@ namespace Sounds {
 
     void Mute() {
         LogDebug("", "Sounds::MuteAll");
+
         for (uint i = sounds.Length; i --> 0;) {
             sounds[i].Mute();
+        }
+
+        if (temporaryEngineSound !is null) {
+            temporaryEngineSound.Mute();
         }
     }
 
     void Restore() {
         LogDebug("", "Sounds::RestoreAll");
+
         for (uint i = sounds.Length; i --> 0;) {
             sounds[i].Restore();
+        }
+
+        if (temporaryEngineSound !is null) {
+            temporaryEngineSound.Restore();
         }
     }
 
     void SetVolumes(const float volume) {
         LogDebug(tostring(volume), "Sounds::SetVolumes");
+
         for (uint i = sounds.Length; i --> 0;) {
             sounds[i].volume = sounds[i].defaultVolume + volume;
+        }
+
+        if (temporaryEngineSound !is null) {
+            temporaryEngineSound.volume = temporaryEngineSound.defaultVolume + volume;
         }
     }
 

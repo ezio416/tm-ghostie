@@ -1,5 +1,6 @@
 namespace Loops {
     bool checkBackToMainMenu    = false;
+    bool getTemporaryEngineSound    = false;
     bool hideFade               = false;
     bool loopDesyncedGhosts     = false;
     bool setGhostsStartTime     = false;
@@ -25,6 +26,62 @@ namespace Loops {
 
                 while (Danger::GetBackToMainMenuRequested(App)) {
                     yield();
+                }
+            }
+        }
+    }
+
+    void GetTemporaryEngineSound() {
+        const string funcName = "Loops::GetTemporaryEngineSound";
+
+        if (getTemporaryEngineSound) {
+            return;
+        }
+
+        getTemporaryEngineSound = true;
+
+        CSystemFidsFolder@ CarSport = Fids::GetGameFolder(Sounds::CARSPORT_PATH);
+        if (CarSport is null) {
+            LogError("failed to load", funcName);
+            return;
+        }
+
+        auto App = cast<CTrackMania>(GetApp());
+
+        while (true) {
+            yield();
+
+            if (App.CurrentPlayground is null) {
+                @Sounds::temporaryEngineSound = null;
+                continue;
+            }
+
+            if (Sounds::temporaryEngineSound !is null) {
+                if (Sounds::temporaryEngineSound.sound is null) {
+                    @Sounds::temporaryEngineSound = null;
+                }
+                continue;
+            }
+
+            if (CarSport.Leaves.Length == 0) {
+                continue;
+            }
+
+            CSystemFidFile@ File = CarSport.Leaves[CarSport.Leaves.Length - 1];
+            if (true
+                and File.Nod !is null
+                and File.ShortFileName == "EngineSport"
+                /*
+                temporary engine sound ends in "?" and a 4-digit number
+                example: "EngineSport.SoundEngine.Gbx?2576"
+                */
+                and !File.FileName.EndsWith(".Gbx")
+            ) {
+                auto PlugSound = cast<CPlugSound>(File.Nod);
+                if (PlugSound !is null) {
+                    @Sounds::temporaryEngineSound = Sounds::Sound(PlugSound, "EngineSport_temp");
+                    LogDebug("found: " + File.FileName, funcName);
+                    sleep(5000);  // reasonable delay to not possibly need to soften sounds again after map change
                 }
             }
         }
@@ -274,6 +331,7 @@ namespace Loops {
 
     void Start() {
         Meta::StartWithRunContext(Meta::RunContext::BeforeScripts, Loops::CheckBackToMainMenu);
+        startnew(Loops::GetTemporaryEngineSound);
         startnew(Loops::HideFade);
         startnew(Loops::LoopDesyncedGhosts);
         startnew(Loops::SetGhostsStartTime);

@@ -78,6 +78,10 @@ Ghostie should be quite good about cleaning up its remnants upon unloading or di
   - used to detect when `App.BackToMainMenu()` is called
   - detects map exit 1 frame after [Events::Intercepts::_CloseInGameMenu](#_closeingamemenu)
 
+- ##### GetTemporaryEngineSound
+  - finds the temporary engine sound that gets created for stadium car ghosts when loading a map
+  - loading a map creates a new temporary sound every time so we always have to look for it
+
 - ##### HideFade
   - removes the fade in/out effects when ghosts start/end
   - looks through `App.Network.ClientManiaAppPlayground.UILayers` for element `"quad-fade"` and sets its size to `0,0`

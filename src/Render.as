@@ -20,7 +20,23 @@ void RenderDebug() {
     UI::Text("Events::Hooks::updateGPSClipTime.ptr: " + Text::FormatPointer(Events::Hooks::updateGPSClipTime.ptr));
     UI::Text("Events::Hooks::updateGPSClipTime.cavePtr: " + Text::FormatPointer(Events::Hooks::updateGPSClipTime.cavePtr));
     UI::Text("Events::Hooks::updateGPSClipTime.oldBytes: " + Events::Hooks::updateGPSClipTime.oldBytes);
-    UI::Text("Sounds::sounds: " + Sounds::sounds.Length);
+    UI::Text("Sounds::sounds: " + (Sounds::sounds.Length + (Sounds::temporaryEngineSound !is null ? 1 : 0)));
+    UI::Indent(30.0f);
+    string s;
+    for (uint i = 0; i < Sounds::sounds.Length; i++) {
+        if (i > 0) {
+            s += "\n";
+        }
+        s += Sounds::sounds[i].name;
+    }
+    if (Sounds::temporaryEngineSound !is null) {
+        if (s.Length > 0) {
+            s += "\n";
+        }
+        s += Sounds::temporaryEngineSound.name;
+    }
+    UI::Text(s);
+    UI::Indent(-30.0f);
 
     if (UI::Button("mute sounds")) {
         Sounds::Mute();
