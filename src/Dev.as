@@ -11,7 +11,8 @@ namespace Danger {
     // offsets
     const uint16 O_APP_BACK_TO_MAIN_MENU_REQUESTED  = GetMemberOffset("CGameCtnApp", "Editor") - 0x24;
     const uint16 O_ARENA_RULES_GHOSTS_START         = GetMemberOffset("CSmArenaRules", "RulesStateEndTime") + 0x4;
-    const uint16 O_CLIP_PLAYER_CURRENT_TIME         = GetMemberOffset("CGameCtnMediaClipPlayer", "EdMediaTracks") + 0x2d0;
+    const uint16 O_CLIP_PLAYER_CURRENT_TIME         = GetMemberOffset("CGameCtnMediaClipPlayer", "EdMediaTracks") + 0x14c;
+    const uint16 O_CLIP_PLAYER_CURRENT_TIME_3       = GetMemberOffset("CGameCtnMediaClipPlayer", "EdMediaTracks") + 0x2d0;
     const uint16 O_CLIP_PLAYER_GHOST_VISENTUID      = GetMemberOffset("NGameGhostClips_SClipPlayerGhost", "VisEntUId");
     const uint16 O_CLIP_PLAYER_START_TIME           = GetMemberOffset("CGameCtnMediaClipPlayer", "EdMediaTracks") + 0x2b0;
     const uint16 O_CLIPS_MGR_GHOST_INSTANCE_IDS     = GetMemberOffset("NGameGhostClips_SMgr", "Ghosts") + 0x10;
@@ -197,6 +198,7 @@ namespace Danger {
         }
 
         Dev::SetOffset(ClipPlayer, O_CLIP_PLAYER_CURRENT_TIME, time);
+        Dev::SetOffset(ClipPlayer, O_CLIP_PLAYER_CURRENT_TIME_3, time);
     }
 
     void SetClipPlayerStartTime(CGameCtnMediaClipPlayer@ ClipPlayer, const float time) {

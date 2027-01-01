@@ -99,6 +99,10 @@ void LogWarning(const string&in msg, const string&in funcName = "") {
     }
 }
 
+float mstos(const uint ms) {
+    return float(ms) * 0.001f;
+}
+
 bool SpectatingGhost() {
     auto App = cast<CTrackMania>(GetApp());
 
@@ -108,4 +112,8 @@ bool SpectatingGhost() {
         and App.PlaygroundScript.UIManager.UIAll !is null
         and App.PlaygroundScript.UIManager.UIAll.ForceSpectator
     ;
+}
+
+uint stoms(const float s) {
+    return uint(s * 1000.0f);
 }

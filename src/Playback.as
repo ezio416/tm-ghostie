@@ -1,18 +1,18 @@
 namespace Playback {
-    const uint MIN_PROGRESS = 10;  // below this and the game acts weird
+    const float MIN_PROGRESS = 0.01f;  // below this and the game acts weird
 
     uint  lastProgress = MAX_UINT;
     Mode  mode         = Mode::Normal;
-    int   newPauseAt   = -1;
-    int   pauseAt      = -1;
-    int   scrubAt      = -1;
+    // float newPauseAt   = -1.0f;
+    float pauseAt      = -1.0f;
+    // int   scrubAt      = -1;
     float speed        = 1.0f;
 
     enum Mode {
-        CustomSpeed,
+        // CustomSpeed,
         Normal,
         Pause,
-        Scrub
+        // Scrub
     }
 
     void Pause() {
@@ -28,8 +28,22 @@ namespace Playback {
             return;
         }
 
-        pauseAt = App.Network.PlaygroundClientScriptAPI.GameTime - Danger::GetGhostsStartTime(Playground.Arena.Rules);
-        LogInfo(Time::Format(pauseAt), "Playback::Pause");
+        NGameGhostClips_SMgr@ Mgr = Danger::GetGhostClipsManager(App.GameScene);
+        if (Mgr is null) {
+            return;
+        }
+
+        CGameCtnMediaClipPlayer@ ClipPlayer = Danger::GetMainClipPlayer(Mgr);
+        if (ClipPlayer is null) {
+            @ClipPlayer = Danger::GetPBClipPlayer(Mgr);
+        }
+        if (ClipPlayer is null) {
+            return;
+        }
+
+        // pauseAt = mstos(App.Network.PlaygroundClientScriptAPI.GameTime - Danger::GetGhostsStartTime(Playground.Arena.Rules));
+        pauseAt = Danger::GetClipPlayerCurrentTime(ClipPlayer);
+        LogInfo(Time::Format(stoms(pauseAt)), "Playback::Pause");
         mode = Mode::Pause;
         Patches::noPauseStutter1.Start();
         Patches::noPauseStutter2.Start();
@@ -37,13 +51,14 @@ namespace Playback {
     }
 
     void Play() {
-        if (pauseAt != -1) {
-            LogInfo(Time::Format(pauseAt), "Playback::Play");
-            pauseAt = -1;
+        if (pauseAt != -1.0f) {
+            LogInfo(Time::Format(stoms(pauseAt)), "Playback::Play");
+            pauseAt = -1.0f;
         }
 
-        mode = speed == 1.0f ? Mode::Normal : Mode::CustomSpeed;
-        Playback::scrubAt = -1;
+        // mode = speed == 1.0f ? Mode::Normal : Mode::CustomSpeed;
+        mode = Mode::Normal;
+        // scrubAt = -1;
         Patches::noPauseStutter1.Stop();
         Patches::noPauseStutter2.Stop();
     }
@@ -51,64 +66,62 @@ namespace Playback {
     void Restart() {
         LogInfo("", "Playback::Restart");
 
-        if (pauseAt != -1) {
-            newPauseAt = MIN_PROGRESS;
+        if (pauseAt != -1.0f) {
+            // newPauseAt = stoms(MIN_PROGRESS);
         } else {
-            SetProgress(MIN_PROGRESS);
+            SetProgressFloat(MIN_PROGRESS);
         }
     }
 
-    void SetProgress(const uint ghostTimeMs) {
-        if (ghostTimeMs == MAX_UINT) {
-            return;
-        }
+    // void SetProgress(const uint ghostTimeMs) {
+    //     if (ghostTimeMs == MAX_UINT) {
+    //         return;
+    //     }
 
-        const string funcName = "Playback::SetProgress";
+    //     const string funcName = "Playback::SetProgress";
 
-        LogTrace(Time::Format(ghostTimeMs), funcName);
+    //     LogTrace(Time::Format(ghostTimeMs), funcName);
 
-        if (true
-            and ghostTimeMs != uint(pauseAt)
-            and ghostTimeMs != lastProgress
-        ) {
-            LogDebug("new time: " + Time::Format(ghostTimeMs), funcName);
-        }
+    //     if (true
+    //         and ghostTimeMs != stoms(pauseAt)
+    //         and ghostTimeMs != lastProgress
+    //     ) {
+    //         LogDebug("new time: " + Time::Format(ghostTimeMs), funcName);
+    //     }
 
-        lastProgress = ghostTimeMs;
+    //     lastProgress = ghostTimeMs;
 
-        auto App = cast<CTrackMania>(GetApp());
+    //     auto App = cast<CTrackMania>(GetApp());
 
-        g_lastSetStartTime = App.Network.PlaygroundClientScriptAPI.GameTime - ghostTimeMs;
-        cast<CSmArenaRulesMode>(App.PlaygroundScript).Ghosts_SetStartTime(g_lastSetStartTime);
+    //     g_lastSetStartTime = App.Network.PlaygroundClientScriptAPI.GameTime - ghostTimeMs;
+    //     cast<CSmArenaRulesMode>(App.PlaygroundScript).Ghosts_SetStartTime(g_lastSetStartTime);
 
-        Desync();
+    //     Desync();
 
-        /*
-        we need to set some values in the clip players to fix small things like scrubbing forward
-        */
+    //     /*
+    //     we need to set some values in the clip players to fix small things like scrubbing forward
+    //     */
 
-        NGameGhostClips_SMgr@ Mgr = Danger::GetGhostClipsManager(App.GameScene);
-        if (Mgr is null) {
-            return;
-        }
+    //     NGameGhostClips_SMgr@ Mgr = Danger::GetGhostClipsManager(App.GameScene);
+    //     if (Mgr is null) {
+    //         return;
+    //     }
 
-        const float current = float(ghostTimeMs) * 0.001f;
-        const float start = float(g_lastSetStartTime) * 0.001f;
+    //     const float current = float(ghostTimeMs) * 0.001f;
+    //     const float start = float(g_lastSetStartTime) * 0.001f;
 
-        CGameCtnMediaClipPlayer@ ClipPlayer = Danger::GetMainClipPlayer(Mgr);
-        if (ClipPlayer !is null) {
-            Dev::SetOffset(ClipPlayer, 0x1b4, current);  // TODO move to Danger
-            Danger::SetClipPlayerCurrentTime(ClipPlayer, current);
-            Danger::SetClipPlayerStartTime(ClipPlayer, start);
-        }
+    //     CGameCtnMediaClipPlayer@ ClipPlayer = Danger::GetMainClipPlayer(Mgr);
+    //     if (ClipPlayer !is null) {
+    //         Danger::SetClipPlayerCurrentTime(ClipPlayer, current);
+    //         Danger::SetClipPlayerStartTime(ClipPlayer, start);
+    //     }
 
-        @ClipPlayer = Danger::GetPBClipPlayer(Mgr);
-        if (ClipPlayer !is null) {
-            Dev::SetOffset(ClipPlayer, 0x1b4, current);  // TODO move to Danger
-            Danger::SetClipPlayerCurrentTime(ClipPlayer, current);
-            Danger::SetClipPlayerStartTime(ClipPlayer, start);
-        }
-    }
+    //     @ClipPlayer = Danger::GetPBClipPlayer(Mgr);
+    //     if (ClipPlayer !is null) {
+    //         Danger::SetClipPlayerCurrentTime(ClipPlayer, current);
+    //         Danger::SetClipPlayerStartTime(ClipPlayer, start);
+    //     }
+    // }
 
     /*
     avoids sub-ms precision loss with high framerate and slow playback speed
@@ -118,14 +131,14 @@ namespace Playback {
             return;
         }
 
-        const string funcName = "Playback::SetProgress";
+        const string funcName = "Playback::SetProgressFloat";
 
-        const uint ghostTimeMs = uint(ghostTimeS * 1000.0f);
+        const uint ghostTimeMs = stoms(ghostTimeS);
 
         LogTrace(Text::Format("%.6f (", ghostTimeS) + Time::Format(ghostTimeMs) + ")", funcName);
 
         if (true
-            and ghostTimeMs != uint(pauseAt)
+            and ghostTimeMs != stoms(pauseAt)
             and ghostTimeMs != lastProgress
         ) {
             LogDebug("new time: " + Time::Format(ghostTimeMs), funcName);
@@ -149,18 +162,16 @@ namespace Playback {
             return;
         }
 
-        const float start = float(g_lastSetStartTime) * 0.001f;
+        const float start = mstos(g_lastSetStartTime);
 
         CGameCtnMediaClipPlayer@ ClipPlayer = Danger::GetMainClipPlayer(Mgr);
         if (ClipPlayer !is null) {
-            Dev::SetOffset(ClipPlayer, 0x1b4, ghostTimeS);  // TODO move to Danger
             Danger::SetClipPlayerCurrentTime(ClipPlayer, ghostTimeS);
             Danger::SetClipPlayerStartTime(ClipPlayer, start);
         }
 
         @ClipPlayer = Danger::GetPBClipPlayer(Mgr);
         if (ClipPlayer !is null) {
-            Dev::SetOffset(ClipPlayer, 0x1b4, ghostTimeS);  // TODO move to Danger
             Danger::SetClipPlayerCurrentTime(ClipPlayer, ghostTimeS);
             Danger::SetClipPlayerStartTime(ClipPlayer, start);
         }

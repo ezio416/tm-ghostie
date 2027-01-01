@@ -151,7 +151,7 @@ namespace Loops {
 
             if (false
                 or !g_desync
-                or Playback::scrubAt != -1
+                // or Playback::scrubAt != -1
                 or !SpectatingGhost()
             ) {
                 continue;
@@ -180,7 +180,7 @@ namespace Loops {
             const uint totalTimeMs = Ghost.GhostModel.RaceTime;
 
             // subtracting 1 allows pausing at the end of the scrubber (depending on map, needs to be fixed)
-            if (currTimeMs + Playback::MIN_PROGRESS - 1 >= totalTimeMs) {
+            if (currTimeMs + stoms(Playback::MIN_PROGRESS) - 1 >= totalTimeMs) {
                 LogDebug("end of playback, restarting", funcName);
                 Playback::Restart();
             }
@@ -216,40 +216,40 @@ namespace Loops {
                 g_switchingTarget = false;
                 Playback::Play();
                 Playback::mode = Playback::Mode::Normal;
-                Playback::scrubAt = -1;
-                Playback::speed = 1.0f;
+                // Playback::scrubAt = -1;
+                // Playback::speed = 1.0f;
                 continue;
             }
 
-            if (Playback::newPauseAt != -1) {
+            /*if (Playback::newPauseAt != -1) {
                 Playback::SetProgress(Playback::newPauseAt);
-                Playback::pauseAt = Playback::newPauseAt;
+                Playback::pauseAt = mstos(Playback::newPauseAt);
                 Playback::newPauseAt = -1;
-            } else if (Playback::scrubAt != -1) {
-                Playback::SetProgress(Playback::scrubAt);
-            } else if (Playback::pauseAt != -1) {
-                Playback::SetProgress(Playback::pauseAt);
-            } else if (Playback::speed != 1.0f) {
-                Desync();
-                Playback::mode = Playback::Mode::CustomSpeed;
+            // } else if (Playback::scrubAt != -1) {
+            //     Playback::SetProgress(Playback::scrubAt);
+            } else */if (Playback::pauseAt != -1.0f) {
+                Playback::SetProgressFloat(Playback::pauseAt);
+            // } else if (Playback::speed != 1.0f) {
+            //     Desync();
+            //     Playback::mode = Playback::Mode::CustomSpeed;
 
-                auto Mgr = Danger::GetGhostClipsManager(App.GameScene);
-                if (Mgr is null) {
-                    continue;
-                }
+            //     auto Mgr = Danger::GetGhostClipsManager(App.GameScene);
+            //     if (Mgr is null) {
+            //         continue;
+            //     }
 
-                auto ClipPlayer = Danger::GetMainClipPlayer(Mgr);
-                if (ClipPlayer is null) {
-                    @ClipPlayer = Danger::GetPBClipPlayer(Mgr);
-                }
-                if (ClipPlayer is null) {
-                    continue;
-                }
+            //     auto ClipPlayer = Danger::GetMainClipPlayer(Mgr);
+            //     if (ClipPlayer is null) {
+            //         @ClipPlayer = Danger::GetPBClipPlayer(Mgr);
+            //     }
+            //     if (ClipPlayer is null) {
+            //         continue;
+            //     }
 
-                Playback::SetProgressFloat(Danger::GetClipPlayerCurrentTime(ClipPlayer)
-                    + Playback::speed * g_dt * 0.001f);
-                Patches::noPauseStutter1.Start();
-                Patches::noPauseStutter2.Start();
+            //     Playback::SetProgressFloat(Danger::GetClipPlayerCurrentTime(ClipPlayer)
+            //         + Playback::speed * g_dt * 0.001f);
+            //     Patches::noPauseStutter1.Start();
+            //     Patches::noPauseStutter2.Start();
 
             } else {
                 Patches::noPauseStutter1.Stop();
@@ -301,17 +301,17 @@ namespace Loops {
                 continue;
             }
 
-            if (Playback::pauseAt != -1) {
-                LogTrace("pauseAt: " + Time::Format(Playback::pauseAt), funcName);
-                Danger::SetPhysicsTime(App.GameScene, Playback::pauseAt);
+            if (Playback::pauseAt != -1.0f) {
+                LogTrace("pauseAt: " + Time::Format(stoms(Playback::pauseAt)), funcName);
+                Danger::SetPhysicsTime(App.GameScene, stoms(Playback::pauseAt));
                 continue;
             }
 
-            if (Playback::scrubAt != -1) {
-                LogTrace("scrubAt: " + Time::Format(Playback::scrubAt), funcName);
-                Danger::SetPhysicsTime(App.GameScene, Playback::scrubAt);
-                continue;
-            }
+            // if (Playback::scrubAt != -1) {
+            //     LogTrace("scrubAt: " + Time::Format(Playback::scrubAt), funcName);
+            //     Danger::SetPhysicsTime(App.GameScene, Playback::scrubAt);
+            //     continue;
+            // }
 
             NGameGhostClips_SMgr@ Mgr = Danger::GetGhostClipsManager(App.GameScene);
             if (Mgr is null) {
@@ -334,7 +334,7 @@ namespace Loops {
         startnew(Loops::GetTemporaryEngineSound);
         startnew(Loops::HideFade);
         startnew(Loops::LoopDesyncedGhosts);
-        startnew(Loops::SetGhostsStartTime);
+        Meta::StartWithRunContext(Meta::RunContext::AfterScripts, Loops::SetGhostsStartTime);
         startnew(Loops::SetPhysicsTime);
         startnew(Loops::WheelInteractionsPatch);
         LogDebug("done", "Loops::Start");

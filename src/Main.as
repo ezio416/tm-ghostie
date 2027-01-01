@@ -44,8 +44,8 @@ void OnEnabled() {
 void OnSettingsChanged() {
     if (S_SoftenSoundsPaused) {
         if (false
-            or Playback::pauseAt != -1
-            or Playback::scrubAt != -1
+            or Playback::pauseAt != -1.0f
+            // or Playback::scrubAt != -1
         ) {
             Sounds::Soften();
         } else {

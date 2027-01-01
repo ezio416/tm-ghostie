@@ -424,7 +424,7 @@ namespace Events {
             LogDebug(tostring(time), funcName);
 
             if (true
-                and Playback::pauseAt == -1
+                and Playback::pauseAt == -1.0f
                 and g_desync
                 and time != -1
             ) {
@@ -443,7 +443,7 @@ namespace Events {
             }
 
             if (true
-                and Playback::pauseAt != -1
+                and Playback::pauseAt != -1.0f
                 and time != -1
             ) {
                 LogDebug("blocking " + time, funcName);
@@ -513,7 +513,7 @@ namespace Events {
 
             g_clickedRecordSpectate = false;
 
-            if (Playback::pauseAt != -1) {
+            if (Playback::pauseAt != -1.0f) {
                 g_doSwitchTarget = true;
             }
 

@@ -80,7 +80,7 @@ Ghostie should be quite good about cleaning up its remnants upon unloading or di
 
 - ##### GetTemporaryEngineSound
   - finds the temporary engine sound that gets created for stadium car ghosts when loading a map
-  - loading a map creates a new temporary sound every time so we always have to look for it
+  - loading a ghost on a new map creates a new temporary sound every time so we always have to look for it
 
 - ##### HideFade
   - removes the fade in/out effects when ghosts start/end
