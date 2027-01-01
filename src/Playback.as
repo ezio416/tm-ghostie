@@ -1,19 +1,19 @@
 namespace Playback {
     const float MIN_PROGRESS = 0.01f;  // below this and the game acts weird
 
-    uint  lastProgress = MAX_UINT;
-    Mode  mode         = Mode::Normal;
+    float lastProgress = -1.0f;
+    // Mode  mode         = Mode::Normal;
     // float newPauseAt   = -1.0f;
     float pauseAt      = -1.0f;
-    // int   scrubAt      = -1;
+    float scrubAt      = -1.0f;
     float speed        = 1.0f;
 
-    enum Mode {
-        // CustomSpeed,
-        Normal,
-        Pause,
-        // Scrub
-    }
+    // enum Mode {
+    //     // CustomSpeed,
+    //     Normal,
+    //     Pause,
+    //     // Scrub
+    // }
 
     void Pause() {
         auto App = cast<CTrackMania>(GetApp());
@@ -44,9 +44,9 @@ namespace Playback {
         // pauseAt = mstos(App.Network.PlaygroundClientScriptAPI.GameTime - Danger::GetGhostsStartTime(Playground.Arena.Rules));
         pauseAt = Danger::GetClipPlayerCurrentTime(ClipPlayer);
         LogInfo(Time::Format(stoms(pauseAt)), "Playback::Pause");
-        mode = Mode::Pause;
-        Patches::noPauseStutter1.Start();
-        Patches::noPauseStutter2.Start();
+        // mode = Mode::Pause;
+        // Patches::noPauseStutter1.Start();
+        // Patches::noPauseStutter2.Start();
         Desync();
     }
 
@@ -57,17 +57,17 @@ namespace Playback {
         }
 
         // mode = speed == 1.0f ? Mode::Normal : Mode::CustomSpeed;
-        mode = Mode::Normal;
-        // scrubAt = -1;
-        Patches::noPauseStutter1.Stop();
-        Patches::noPauseStutter2.Stop();
+        // mode = Mode::Normal;
+        scrubAt = -1.0f;
+        // Patches::noPauseStutter1.Stop();
+        // Patches::noPauseStutter2.Stop();
     }
 
     void Restart() {
         LogInfo("", "Playback::Restart");
 
         if (pauseAt != -1.0f) {
-            // newPauseAt = stoms(MIN_PROGRESS);
+            pauseAt = MIN_PROGRESS;  // TODO stuck on thumbnail cam
         } else {
             SetProgressFloat(MIN_PROGRESS);
         }
@@ -134,24 +134,28 @@ namespace Playback {
         const string funcName = "Playback::SetProgressFloat";
 
         const uint ghostTimeMs = stoms(ghostTimeS);
+        const string flt = Text::Format("%.6f", ghostTimeS);
+        const string us = flt.SubStr(flt.Length - 3, 3);
 
-        LogTrace(Text::Format("%.6f (", ghostTimeS) + Time::Format(ghostTimeMs) + ")", funcName);
+        LogTrace(Time::Format(ghostTimeMs) + us, funcName);
 
         if (true
-            and ghostTimeMs != stoms(pauseAt)
-            and ghostTimeMs != lastProgress
+            and ghostTimeS != pauseAt
+            and ghostTimeS != lastProgress
         ) {
-            LogDebug("new time: " + Time::Format(ghostTimeMs), funcName);
+            LogTrace("new time: " + Time::Format(ghostTimeMs) + us, funcName);
         }
 
-        lastProgress = ghostTimeMs;
+        lastProgress = ghostTimeS;
+
+        Desync();
 
         auto App = cast<CTrackMania>(GetApp());
 
         g_lastSetStartTime = App.Network.PlaygroundClientScriptAPI.GameTime - ghostTimeMs;
         cast<CSmArenaRulesMode>(App.PlaygroundScript).Ghosts_SetStartTime(g_lastSetStartTime);
 
-        Desync();
+        Danger::SetPhysicsTime(App.GameScene, ghostTimeMs);
 
         /*
         we need to set some values in the clip players to fix small things like scrubbing forward

@@ -4,7 +4,7 @@ namespace Loops {
     bool hideFade               = false;
     bool loopDesyncedGhosts     = false;
     bool setGhostsStartTime     = false;
-    bool setPhysicsTime         = false;
+    // bool setPhysicsTime         = false;
     bool wheelInteractionsPatch = false;
 
     void CheckBackToMainMenu() {
@@ -31,7 +31,7 @@ namespace Loops {
         }
     }
 
-    void GetTemporaryEngineSound() {
+    void GetTemporaryEngineSound() {  // TODO game loads more than 1 extra sound with multiple ghosts
         const string funcName = "Loops::GetTemporaryEngineSound";
 
         if (getTemporaryEngineSound) {
@@ -151,7 +151,7 @@ namespace Loops {
 
             if (false
                 or !g_desync
-                // or Playback::scrubAt != -1
+                or Playback::scrubAt != -1.0f
                 or !SpectatingGhost()
             ) {
                 continue;
@@ -215,9 +215,9 @@ namespace Loops {
                 g_lastSpectatedLogin = "";
                 g_switchingTarget = false;
                 Playback::Play();
-                Playback::mode = Playback::Mode::Normal;
-                // Playback::scrubAt = -1;
-                // Playback::speed = 1.0f;
+                // Playback::mode = Playback::Mode::Normal;
+                Playback::scrubAt = -1.0f;
+                Playback::speed = 1.0f;
                 continue;
             }
 
@@ -225,36 +225,37 @@ namespace Loops {
                 Playback::SetProgress(Playback::newPauseAt);
                 Playback::pauseAt = mstos(Playback::newPauseAt);
                 Playback::newPauseAt = -1;
-            // } else if (Playback::scrubAt != -1) {
-            //     Playback::SetProgress(Playback::scrubAt);
-            } else */if (Playback::pauseAt != -1.0f) {
+            // } else*/ if (Playback::scrubAt != -1.0f) {
+                Playback::SetProgressFloat(Playback::scrubAt);
+            } else if (Playback::pauseAt != -1.0f) {
                 Playback::SetProgressFloat(Playback::pauseAt);
             // } else if (Playback::speed != 1.0f) {
-            //     Desync();
-            //     Playback::mode = Playback::Mode::CustomSpeed;
-
-            //     auto Mgr = Danger::GetGhostClipsManager(App.GameScene);
-            //     if (Mgr is null) {
-            //         continue;
-            //     }
-
-            //     auto ClipPlayer = Danger::GetMainClipPlayer(Mgr);
-            //     if (ClipPlayer is null) {
-            //         @ClipPlayer = Danger::GetPBClipPlayer(Mgr);
-            //     }
-            //     if (ClipPlayer is null) {
-            //         continue;
-            //     }
-
-            //     Playback::SetProgressFloat(Danger::GetClipPlayerCurrentTime(ClipPlayer)
-            //         + Playback::speed * g_dt * 0.001f);
-            //     Patches::noPauseStutter1.Start();
-            //     Patches::noPauseStutter2.Start();
-
             } else {
-                Patches::noPauseStutter1.Stop();
-                Patches::noPauseStutter2.Stop();
-                continue;
+                // Desync();
+                // Playback::mode = Playback::Mode::CustomSpeed;
+
+                auto Mgr = Danger::GetGhostClipsManager(App.GameScene);
+                if (Mgr is null) {
+                    continue;
+                }
+
+                auto ClipPlayer = Danger::GetMainClipPlayer(Mgr);
+                if (ClipPlayer is null) {
+                    @ClipPlayer = Danger::GetPBClipPlayer(Mgr);
+                }
+                if (ClipPlayer is null) {
+                    continue;
+                }
+
+                Playback::SetProgressFloat(Danger::GetClipPlayerCurrentTime(ClipPlayer)
+                    + Playback::speed * g_dt * 0.001f);
+                // Patches::noPauseStutter1.Start();
+                // Patches::noPauseStutter2.Start();
+
+            // } else {
+            //     Patches::noPauseStutter1.Stop();
+            //     Patches::noPauseStutter2.Stop();
+            //     continue;
             }
 
             /*
@@ -280,54 +281,54 @@ namespace Loops {
         }
     }
 
-    void SetPhysicsTime() {
-        const string funcName = "Loops::SetPhysicsTime";
+    // void SetPhysicsTime() {
+    //     const string funcName = "Loops::SetPhysicsTime";
 
-        if (setPhysicsTime) {
-            return;
-        }
+    //     if (setPhysicsTime) {
+    //         return;
+    //     }
 
-        setPhysicsTime = true;
+    //     setPhysicsTime = true;
 
-        auto App = cast<CTrackMania>(GetApp());
+    //     auto App = cast<CTrackMania>(GetApp());
 
-        while (true) {
-            yield();
+    //     while (true) {
+    //         yield();
 
-            if (false
-                or App.GameScene is null
-                or !SpectatingGhost()
-            ) {
-                continue;
-            }
+    //         if (false
+    //             or App.GameScene is null
+    //             or !SpectatingGhost()
+    //         ) {
+    //             continue;
+    //         }
 
-            if (Playback::pauseAt != -1.0f) {
-                LogTrace("pauseAt: " + Time::Format(stoms(Playback::pauseAt)), funcName);
-                Danger::SetPhysicsTime(App.GameScene, stoms(Playback::pauseAt));
-                continue;
-            }
+    //         if (Playback::pauseAt != -1.0f) {
+    //             LogTrace("pauseAt: " + Time::Format(stoms(Playback::pauseAt)), funcName);
+    //             Danger::SetPhysicsTime(App.GameScene, stoms(Playback::pauseAt));
+    //             continue;
+    //         }
 
-            // if (Playback::scrubAt != -1) {
-            //     LogTrace("scrubAt: " + Time::Format(Playback::scrubAt), funcName);
-            //     Danger::SetPhysicsTime(App.GameScene, Playback::scrubAt);
-            //     continue;
-            // }
+    //         // if (Playback::scrubAt != -1) {
+    //         //     LogTrace("scrubAt: " + Time::Format(Playback::scrubAt), funcName);
+    //         //     Danger::SetPhysicsTime(App.GameScene, Playback::scrubAt);
+    //         //     continue;
+    //         // }
 
-            NGameGhostClips_SMgr@ Mgr = Danger::GetGhostClipsManager(App.GameScene);
-            if (Mgr is null) {
-                continue;
-            }
+    //         NGameGhostClips_SMgr@ Mgr = Danger::GetGhostClipsManager(App.GameScene);
+    //         if (Mgr is null) {
+    //             continue;
+    //         }
 
-            CGameCtnMediaClipPlayer@ ClipPlayer = Danger::GetMainClipPlayer(Mgr);
-            if (ClipPlayer is null) {
-                continue;
-            }
+    //         CGameCtnMediaClipPlayer@ ClipPlayer = Danger::GetMainClipPlayer(Mgr);
+    //         if (ClipPlayer is null) {
+    //             continue;
+    //         }
 
-            const uint time = uint(Danger::GetClipPlayerCurrentTime(ClipPlayer) * 1000.0f);
-            LogTrace("clip player: " + Time::Format(time), funcName);
-            Danger::SetPhysicsTime(App.GameScene, time);
-        }
-    }
+    //         const uint time = uint(Danger::GetClipPlayerCurrentTime(ClipPlayer) * 1000.0f);
+    //         LogTrace("clip player: " + Time::Format(time), funcName);
+    //         Danger::SetPhysicsTime(App.GameScene, time);
+    //     }
+    // }
 
     void Start() {
         Meta::StartWithRunContext(Meta::RunContext::BeforeScripts, Loops::CheckBackToMainMenu);
@@ -335,7 +336,7 @@ namespace Loops {
         startnew(Loops::HideFade);
         startnew(Loops::LoopDesyncedGhosts);
         Meta::StartWithRunContext(Meta::RunContext::AfterScripts, Loops::SetGhostsStartTime);
-        startnew(Loops::SetPhysicsTime);
+        // startnew(Loops::SetPhysicsTime);
         startnew(Loops::WheelInteractionsPatch);
         LogDebug("done", "Loops::Start");
     }
@@ -352,12 +353,14 @@ namespace Loops {
         while (true) {
             yield();
 
-            // TODO weird with nonstandard playback speed
-
             if (SpectatingGhost()) {
-                Patches::wheelInteractions.Start();
+                Patches::noPauseStutter1.Start();
+                Patches::noPauseStutter2.Start();
+                Patches::wheelInteractions.Start();  // TODO weird with nonstandard playback speed
             } else {
                 Patches::wheelInteractions.Stop();
+                Patches::noPauseStutter1.Stop();
+                Patches::noPauseStutter2.Stop();
             }
         }
     }

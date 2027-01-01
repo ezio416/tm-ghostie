@@ -45,7 +45,8 @@ void OnSettingsChanged() {
     if (S_SoftenSoundsPaused) {
         if (false
             or Playback::pauseAt != -1.0f
-            // or Playback::scrubAt != -1
+            or Playback::scrubAt != -1.0f
+            or Playback::speed != 1.0f  // TODO sounds with nonstandard speed
         ) {
             Sounds::Soften();
         } else {

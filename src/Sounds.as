@@ -127,7 +127,7 @@ namespace Sounds {
     }
 
     void SetVolumes(const float volume) {
-        LogDebug(tostring(volume), "Sounds::SetVolumes");
+        LogTrace(tostring(volume), "Sounds::SetVolumes");
 
         for (uint i = sounds.Length; i --> 0;) {
             sounds[i].volume = sounds[i].defaultVolume + volume;

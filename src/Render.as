@@ -15,10 +15,10 @@ void RenderDebug() {
     UI::Text("Patches::noPauseStutter1: " + Patches::noPauseStutter1.active);
     UI::Text("Patches::noPauseStutter2: " + Patches::noPauseStutter2.active);
     UI::Text("Patches::wheelInteractions: " + Patches::wheelInteractions.active);
-    UI::Text("Playback::mode: " + tostring(Playback::mode));
+    // UI::Text("Playback::mode: " + tostring(Playback::mode));
     // UI::Text("Playback::newPauseAt: " + Playback::newPauseAt + " (" + Time::Format(Playback::newPauseAt) + ")");
     UI::Text("Playback::pauseAt: " + Text::Format("%.6f", Playback::pauseAt) + " (" + Time::Format(stoms(Playback::pauseAt)) + ")");
-    // UI::Text("Playback::scrubAt: " + Playback::scrubAt + " (" + Time::Format(Playback::scrubAt) + ")");
+    UI::Text("Playback::scrubAt: " + Text::Format("%.6f", Playback::scrubAt) + " (" + Time::Format(stoms(Playback::scrubAt)) + ")");
     // UI::Text("Playback::speed: " + Playback::speed);
     UI::Text("Events::Hooks::updateGPSClipTime.ptr: " + Text::FormatPointer(Events::Hooks::updateGPSClipTime.ptr));
     UI::Text("Events::Hooks::updateGPSClipTime.cavePtr: " + Text::FormatPointer(Events::Hooks::updateGPSClipTime.cavePtr));
@@ -248,27 +248,27 @@ void RenderScrubber() {
         Time::Format(currTimeMs) + flt.SubStr(flt.Length - 3, 3) + " / " + Time::Format(totalTimeMs)
     );
 
-    // if (UI::IsItemClicked()) {
-    //     startnew(ScrubAsync, 0);
+    if (UI::IsItemClicked()) {
+        startnew(ScrubAsync, 0);
 
     // } else if (UI::IsItemHovered()) {
     //     // this logic with scrolling kinda sucks, but thankfully I think it can be made simpler
 
     //     const float wheel = UI::GetMouseWheelDelta();
     //     if (wheel != 0.0f) {
-    //         int64 scroll = 1;
-    //         if (!UI::IsKeyDown(UI::Key::LeftAlt)   and !UI::IsKeyDown(UI::Key::RightAlt))   { scroll *= 10; }
-    //         if (!UI::IsKeyDown(UI::Key::LeftCtrl)  and !UI::IsKeyDown(UI::Key::RightCtrl))  { scroll *= 10; }
-    //         if (!UI::IsKeyDown(UI::Key::LeftShift) and !UI::IsKeyDown(UI::Key::RightShift)) { scroll *= 10; }
+    //         float scroll = 0.001f;
+    //         if (!UI::IsKeyDown(UI::Key::LeftAlt)   and !UI::IsKeyDown(UI::Key::RightAlt))   { scroll *= 10.0f; }
+    //         if (!UI::IsKeyDown(UI::Key::LeftCtrl)  and !UI::IsKeyDown(UI::Key::RightCtrl))  { scroll *= 10.0f; }
+    //         if (!UI::IsKeyDown(UI::Key::LeftShift) and !UI::IsKeyDown(UI::Key::RightShift)) { scroll *= 10.0f; }
 
     //         if (wheel > 0.0f) {
-    //             Playback::scrubAt = Math::Min(currTimeMs + scroll, totalTimeMs - Playback::MIN_PROGRESS);
+    //             Playback::scrubAt = Math::Min(currTime + scroll, mstos(totalTimeMs) - Playback::MIN_PROGRESS);
     //         } else {
-    //             Playback::scrubAt = Math::Max(int(currTimeMs) - scroll, Playback::MIN_PROGRESS);
-    //             scroll *= -1;
+    //             Playback::scrubAt = Math::Max(currTime - scroll, Playback::MIN_PROGRESS);
+    //             scroll *= -1.0f;
     //         }
 
-    //         if (Playback::mode == Playback::Mode::Pause) {
+    //         if (Playback::pauseAt != -1.0f) {
     //             if (Playback::pauseAt != mstos(Playback::scrubAt)) {
     //                 Playback::pauseAt = mstos(Playback::scrubAt);
     //                 startnew(ScrubAsync, scroll);
@@ -277,82 +277,82 @@ void RenderScrubber() {
     //             startnew(ScrubAsync, scroll);
     //         }
     //     }
-    // }
+    }
 
-    // if (new != currTimeMs) {
-    //     Playback::SetProgress(new);
-    //     Playback::scrubAt = new;
-    //     if (S_SoftenSoundsPaused) {
-    //         Sounds::Soften();
-    //     }
-    //     if (Playback::pauseAt != -1.0f) {
-    //         Playback::newPauseAt = new;
-    //     }
-    // }
+    if (new != currTime) {
+        Playback::SetProgressFloat(new);
+        Playback::scrubAt = new;
+        if (S_SoftenSoundsPaused) {
+            Sounds::Soften();
+        }
+        if (Playback::pauseAt != -1.0f) {
+            Playback::pauseAt = new;
+        }
+    }
 
-    UI::SliderFloat("speed", Playback::speed, -2.0f, 2.0f, "%.5f");
+    Playback::speed = UI::SliderFloat("speed", Playback::speed, -2.0f, 2.0f, "%.4f");
 }
 
-// void ScrubAsync(int64 scroll) {
-//     const string funcName = "ScrubAsync";
+void ScrubAsync(double scroll) {
+    const string funcName = "ScrubAsync";
 
-//     if (scroll != 0) {  // TODO broken under nonstandard playback speed
-//         LogInfo(
-//             "scrolled " + (scroll > 0 ? "+" : "") + scroll + " ms to " + Time::Format(Playback::scrubAt),
-//             funcName
-//         );
-//     } else {
-//         LogInfo("started scrubbing at " + Time::Format(Playback::scrubAt), funcName);
-//     }
+    if (scroll != 0.0f) {
+        LogInfo(
+            "scrolled " + (scroll > 0.0f ? "+" : "") + stoms(scroll) + " ms to " + Time::Format(stoms(Playback::scrubAt)),
+            funcName
+        );
+    } else {
+        LogInfo("started scrubbing at " + Time::Format(stoms(Playback::scrubAt)), funcName);
+    }
 
-//     if (Playback::pauseAt != -1.0f) {
-//         Patches::noPauseStutter1.Start();
-//         Patches::noPauseStutter2.Start();
-//     }
+    // if (Playback::pauseAt != -1.0f) {
+    //     Patches::noPauseStutter1.Start();
+    //     Patches::noPauseStutter2.Start();
+    // }
 
-//     bool spec = false;
+    bool spec = false;
 
-//     while (true
-//         and UI::IsMouseDown()
-//         and (spec = SpectatingGhost())
-//     ) {
-//         Playback::mode = Playback::Mode::Scrub;
-//         yield();
-//     }
+    while (true
+        and UI::IsMouseDown()
+        and (spec = SpectatingGhost())
+    ) {
+        // Playback::mode = Playback::Mode::Scrub;
+        yield();
+    }
 
-//     if (!spec) {
-//         if (Playback::pauseAt == -1.0f) {
-//             Patches::noPauseStutter1.Stop();
-//             Patches::noPauseStutter2.Stop();
-//         }
+    if (!spec) {
+    //     if (Playback::pauseAt == -1.0f) {
+    //         Patches::noPauseStutter1.Stop();
+    //         Patches::noPauseStutter2.Stop();
+    //     }
 
-//         if (scroll != 0) {
-//             Playback::scrubAt = -1;
-//         }
+        if (scroll != 0) {
+            Playback::scrubAt = -1;
+        }
 
-//         return;
-//     }
+        return;
+    }
 
-//     LogInfo("scrubbed to " + Time::Format(Playback::scrubAt), funcName);
+    LogInfo("scrubbed to " + Time::Format(stoms(Playback::scrubAt)), funcName);
 
-//     Playback::SetProgress(Playback::scrubAt);
-//     Playback::scrubAt = -1;
+    Playback::SetProgressFloat(Playback::scrubAt);
+    Playback::scrubAt = -1.0f;
 
-//     if (Playback::pauseAt == -1.0f) {
-//         if (Playback::speed == 1.0f) {
-//             Playback::mode = Playback::Mode::Normal;
-//         } else {
-//             Playback::mode = Playback::Mode::CustomSpeed;
-//         }
+    if (Playback::pauseAt == -1.0f) {
+        // if (Playback::speed == 1.0f) {
+        //     Playback::mode = Playback::Mode::Normal;
+        // } else {
+        //     Playback::mode = Playback::Mode::CustomSpeed;
+        // }
 
-//         Patches::noPauseStutter1.Stop();
-//         Patches::noPauseStutter2.Stop();
+        // Patches::noPauseStutter1.Stop();
+        // Patches::noPauseStutter2.Stop();
 
-//         if (S_SoftenSoundsPaused) {
-//             Sounds::Restore();
-//         }
+        if (S_SoftenSoundsPaused) {
+            Sounds::Restore();
+        }
 
-//     } else {
-//         Playback::mode = Playback::Mode::Pause;
-//     }
-// }
+    // } else {
+    //     Playback::mode = Playback::Mode::Pause;
+    }
+}

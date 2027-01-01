@@ -495,6 +495,7 @@ namespace Events {
                     if (g_lastSpectatedLogin != login) {
                         g_lastSpectatedLogin = login;
                         LogInfo("now spectating: " + login, funcName);
+                        Playback::SetProgressFloat(Playback::lastProgress);
                     }
                 }
             }
